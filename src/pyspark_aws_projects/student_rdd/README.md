@@ -1,0 +1,5 @@
+# 1. student_rdd: Student Data Analysis (RDD API)
+- **Data:** `StudentData.csv` (1000 rows; `age,gender,name,course,roll,marks,email`). Drop the header first.
+- **Tasks:** count students; total marks by gender; passed/failed (pass = marks > 50); students, total, average and
+  min/max marks per course; average age by gender.
+- **Deps group:** `spark`. **Status:** skeleton.

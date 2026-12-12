@@ -1,0 +1,27 @@
+# pyspark-aws-projects
+
+Hands-on PySpark and AWS projects (RDD, DataFrames, ALS, streaming, ETL, CDC), implemented test-first and tested locally with LocalStack.
+
+## Layout
+Six course projects (see the PySpark & AWS Udemy course), one subpackage each under `src/pyspark_aws_projects/`:
+`student_rdd`, `employee_df`, `als_recommender`, `streaming`, `etl_postgres`, `cdc`. Each has a short `README.md`
+(goal, data, tasks). They are **skeletons**: nothing is implemented yet.
+
+## Setup
+```
+uv sync
+uv run pre-commit install --hook-type pre-commit --hook-type commit-msg
+```
+
+Optional, for the tokensave code index (local dev tooling only; `.claude/settings.local.json` and `.mcp.json` are gitignored):
+```
+tokensave init
+tokensave install --local --agent claude
+uv run pre-commit install -c .tokensave-hooks.yaml --hook-type post-commit --hook-type post-merge --hook-type post-rewrite --hook-type post-checkout
+```
+
+## Tests
+```
+uv run pytest -m unit
+uv run pytest -m integration
+```

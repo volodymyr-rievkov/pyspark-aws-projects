@@ -1,0 +1,15 @@
+.env
+.venv/
+__pycache__/
+
+.tokensave/
+.claude/settings.local.json
+.claude/.headroom_wrap_marker.json
+.mcp.json
+.coverage
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+spark-warehouse/
+metastore_db/
+derby.log
