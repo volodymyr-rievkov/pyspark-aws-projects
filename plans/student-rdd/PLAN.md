@@ -123,7 +123,7 @@ Branch: `feat/student-rdd-analysis` (base `master`). Sessions run in order; each
   the course clone (SPEC §2), the reference test **runs and passes**. In its absence it skips. Integration coverage of
   `parsing`, `aggregations` and `analysis` is ≥ 95%, which confirms coverage sees the Spark workers.
 - Out of scope: CLI. Any change to `src/` (if a test reveals a bug, stop and report).
-- [ ] Done
+- [x] Done
 - [ ] Approved
 
 ### Session 7: CLI entry point and docs
