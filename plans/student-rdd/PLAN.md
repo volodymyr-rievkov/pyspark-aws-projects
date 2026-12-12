@@ -64,7 +64,7 @@ Branch: `feat/student-rdd-analysis` (base `master`). Sessions run in order; each
 - Acceptance criteria: 100% line+branch coverage of `parsing.py`/`models.py` from unit tests. `parse_line`
   complexity ≤ 5 (ruff C90 passes). The exception message format matches SPEC §5.3 exactly.
 - Out of scope: `StudentReport`, aggregations, Spark.
-- [ ] Done
+- [x] Done
 - [ ] Approved
 
 ### Session 3: Pure aggregation functions
