@@ -52,6 +52,12 @@ jobs:
         with:
           python-version-file: "pyproject.toml"
 
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
       - name: Install dependencies
         run: uv sync --locked
 

@@ -50,7 +50,7 @@ Branch: `feat/student-rdd-analysis` (base `master`). Sessions run in order; each
   `uv run pytest -m integration --cov` passes on Windows even with the owner's global `PYSPARK_PYTHON` set to
   Python 3.12, and shows `spark_session.py` covered. `uv run mypy src tests` is clean (PySpark types resolve).
 - Out of scope: any `student_rdd` code.
-- [ ] Done
+- [x] Done
 - [ ] Approved
 
 ### Session 2: Student model and CSV parsing

@@ -22,8 +22,15 @@ dev = [
     "pytest-mock",
     "ruff",
 ]
+spark = [
+    "pyspark>=4.3,<4.4",
+]
+
+[tool.uv]
+default-groups = ["dev", "spark"]
 
 [tool.pytest.ini_options]
+pythonpath = ["."]
 testpaths = ["tests"]
 python_files = ["*_test.py"]
 addopts = ["--strict-markers", "--strict-config", "-ra"]
@@ -37,6 +44,7 @@ markers = [
 source = ["src"]
 branch = true
 relative_files = true
+patch = ["subprocess"]
 omit = ["*/__init__.py"]
 
 [tool.coverage.report]
