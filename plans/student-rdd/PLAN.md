@@ -137,7 +137,7 @@ Branch: `feat/student-rdd-analysis` (base `master`). Sessions run in order; each
   ≥ 95% over all of `src`. Running `uv run python -m pyspark_aws_projects.student_rdd data/StudentData.csv` locally
   prints exactly the SPEC §5.6 example.
 - Out of scope: new features, an output-file option.
-- [ ] Done
+- [x] Done
 - [ ] Approved
 
 ### After the block

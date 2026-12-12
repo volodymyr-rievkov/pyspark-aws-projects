@@ -5,7 +5,7 @@ Hands-on PySpark and AWS projects (RDD, DataFrames, ALS, streaming, ETL, CDC), i
 ## Layout
 Six course projects (see the PySpark & AWS Udemy course), one subpackage each under `src/pyspark_aws_projects/`:
 `student_rdd`, `employee_df`, `als_recommender`, `streaming`, `etl_postgres`, `cdc`. Each has a short `README.md`
-(goal, data, tasks). They are **skeletons**: nothing is implemented yet.
+(goal, data, tasks). `student_rdd` is implemented; the rest are **skeletons**.
 
 ## Setup
 ```
@@ -25,3 +25,5 @@ uv run pre-commit install -c .tokensave-hooks.yaml --hook-type post-commit --hoo
 uv run pytest -m unit
 uv run pytest -m integration
 ```
+Integration tests start a local Spark, so they need Java 17+. The reference-data test skips when
+`data/StudentData.csv` is missing.
