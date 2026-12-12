@@ -76,7 +76,7 @@ Branch: `feat/student-rdd-analysis` (base `master`). Sessions run in order; each
   `StudentFactory.build(...)`.
 - Acceptance criteria: 100% coverage of `aggregations.py`. The module doesn't import `pyspark`.
 - Out of scope: RDD wrappers.
-- [ ] Done
+- [x] Done
 - [ ] Approved
 
 ### Session 4: RDD wrappers with an in-memory fake
