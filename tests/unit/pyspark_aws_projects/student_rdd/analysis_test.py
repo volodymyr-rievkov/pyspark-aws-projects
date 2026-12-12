@@ -6,6 +6,7 @@ from pytest_mock import MockerFixture
 from pyspark_aws_projects.student_rdd.analysis import (
     average_age_by_gender,
     average_marks_per_course,
+    build_report,
     count_passed_failed,
     count_students,
     count_students_per_course,
@@ -14,7 +15,7 @@ from pyspark_aws_projects.student_rdd.analysis import (
     total_marks_by_gender,
     total_marks_per_course,
 )
-from pyspark_aws_projects.student_rdd.models import Student
+from pyspark_aws_projects.student_rdd.models import Student, StudentReport
 from pyspark_aws_projects.student_rdd.parsing import HEADER
 from tests.shared.factories.student import StudentFactory
 from tests.unit.mocks import FakeRDD
@@ -87,3 +88,37 @@ def test_load_students_skips_header_and_blank_lines(mocker: MockerFixture) -> No
 
     assert loaded._items == [first, second]
     sc.textFile.assert_called_once_with("some/path.csv")
+
+
+def test_build_report_fills_every_field(student_rdd: "RDD[Student]") -> None:
+    assert build_report(student_rdd) == StudentReport(
+        total_students=5,
+        total_marks_by_gender={"Female": 191, "Male": 120},
+        passed=3,
+        failed=2,
+        students_per_course={"DB": 3, "OOP": 2},
+        total_marks_per_course={"DB": 220, "OOP": 91},
+        average_marks_per_course={"DB": 220 / 3, "OOP": 45.5},
+        marks_range_per_course={"DB": (50, 90), "OOP": (40, 51)},
+        average_age_by_gender={"Female": 68 / 3, "Male": 29.0},
+    )
+
+
+def test_build_report_caches_the_rdd(student_rdd: "RDD[Student]", fake_students: FakeRDD[Student]) -> None:
+    build_report(student_rdd)
+
+    assert fake_students.cached is True
+
+
+def test_build_report_of_empty_rdd_is_empty(empty_student_rdd: "RDD[Student]") -> None:
+    assert build_report(empty_student_rdd) == StudentReport(
+        total_students=0,
+        total_marks_by_gender={},
+        passed=0,
+        failed=0,
+        students_per_course={},
+        total_marks_per_course={},
+        average_marks_per_course={},
+        marks_range_per_course={},
+        average_age_by_gender={},
+    )

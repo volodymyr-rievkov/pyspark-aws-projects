@@ -107,7 +107,7 @@ Branch: `feat/student-rdd-analysis` (base `master`). Sessions run in order; each
   Rounding: `59.598958…` → `59.60`. Keys print sorted even when inserted unsorted.
 - Acceptance criteria: 100% unit coverage across `student_rdd`. Output format matches SPEC §5.6 byte for byte.
 - Out of scope: CLI, real Spark.
-- [ ] Done
+- [x] Done
 - [ ] Approved
 
 ### Session 6: Integration tests against real Spark

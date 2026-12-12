@@ -13,7 +13,7 @@ from pyspark_aws_projects.student_rdd.aggregations import (
     to_range,
     to_sum_count,
 )
-from pyspark_aws_projects.student_rdd.models import MarkRange, Student
+from pyspark_aws_projects.student_rdd.models import MarkRange, Student, StudentReport
 from pyspark_aws_projects.student_rdd.parsing import is_data_line, parse_line
 
 if TYPE_CHECKING:
@@ -65,3 +65,20 @@ def marks_range_per_course(students: "RDD[Student]") -> dict[str, MarkRange]:
 
 def average_age_by_gender(students: "RDD[Student]") -> dict[str, float]:
     return _average_by_key(students.map(gender_and_age))
+
+
+def build_report(students: "RDD[Student]") -> StudentReport:
+    """Run all eight metrics, caching the RDD because they reuse it."""
+    students.cache()
+    passed, failed = count_passed_failed(students)
+    return StudentReport(
+        total_students=count_students(students),
+        total_marks_by_gender=total_marks_by_gender(students),
+        passed=passed,
+        failed=failed,
+        students_per_course=count_students_per_course(students),
+        total_marks_per_course=total_marks_per_course(students),
+        average_marks_per_course=average_marks_per_course(students),
+        marks_range_per_course=marks_range_per_course(students),
+        average_age_by_gender=average_age_by_gender(students),
+    )
