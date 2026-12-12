@@ -92,7 +92,7 @@ Branch: `feat/student-rdd-analysis` (base `master`). Sessions run in order; each
 - Acceptance criteria: 100% coverage of `analysis.py` (so far). Only the RDD methods listed in SPEC §5.5 are used.
   mypy is clean with the `cast("RDD[Student]", FakeRDD(...))` pattern.
 - Out of scope: `build_report`, `StudentReport`, real Spark.
-- [ ] Done
+- [x] Done
 - [ ] Approved
 
 ### Session 5: Report model, build_report and formatting
