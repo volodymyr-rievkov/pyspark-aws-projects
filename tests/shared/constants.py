@@ -75,3 +75,47 @@ EMPLOYEE_SAMPLE_REPORT = EmployeeReport(
     total_salary=34000,
     total_salary_after_raise=35500,
 )
+
+# Answers for the real OfficeDataProject.csv (see specs/employee-df/SPEC.md, reference answers).
+EMPLOYEE_REFERENCE_REPORT = EmployeeReport(
+    total_employees=1000,
+    departments=["Accounts", "Finance", "HR", "Marketing", "Purchasing", "Sales"],
+    employees_per_department={
+        "Accounts": 162,
+        "Finance": 162,
+        "HR": 171,
+        "Marketing": 170,
+        "Purchasing": 166,
+        "Sales": 169,
+    },
+    employees_per_state={"AK": 209, "CA": 205, "LA": 205, "NY": 173, "WA": 208},
+    employees_per_state_and_department={
+        (state, department): count
+        for state, counts in {
+            "AK": (37, 37, 25, 42, 30, 38),
+            "CA": (35, 35, 28, 33, 32, 42),
+            "LA": (29, 29, 41, 26, 45, 35),
+            "NY": (34, 31, 30, 30, 21, 27),
+            "WA": (27, 30, 47, 39, 38, 27),
+        }.items()
+        for department, count in zip(
+            ("Accounts", "Finance", "HR", "Marketing", "Purchasing", "Sales"), counts, strict=True
+        )
+    },
+    salary_ranges=[
+        SalaryRange("Accounts", 1007, 9890),
+        SalaryRange("Finance", 1006, 9899),
+        SalaryRange("Marketing", 1031, 9974),
+        SalaryRange("HR", 1013, 9982),
+        SalaryRange("Sales", 1103, 9982),
+        SalaryRange("Purchasing", 1105, 9985),
+    ],
+    average_bonus=1251.3468208092486,
+    bonus_above_average=[],  # the 17 employees are checked by id, see EMPLOYEE_REFERENCE_BONUS_IDS
+    raised_employees=166,
+    total_salary=5329944,
+    total_salary_after_raise=5412944,
+)
+EMPLOYEE_REFERENCE_BONUS_IDS = [
+    1035, 1073, 1082, 1087, 1100, 1127, 1161, 1175, 1180, 1215, 1220, 1342, 1414, 1660, 1737, 1738, 1815,
+]  # fmt: skip

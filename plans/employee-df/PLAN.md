@@ -172,7 +172,7 @@ Branch: `feat/employee-df-analysis` (base `master`). Sessions run in order; each
   writer test **runs and passes** on Windows. Integration coverage of `rules`, `rows` and `analysis` ≥ 95%, which
   confirms coverage sees the UDF running in Python workers.
 - Out of scope: CLI. Any change to `src/` (if a test reveals a bug, stop and report).
-- [ ] Done
+- [x] Done
 - [ ] Approved
 
 ### Session 8: CLI entry point and docs
