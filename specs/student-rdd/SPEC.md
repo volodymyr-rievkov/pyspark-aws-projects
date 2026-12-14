@@ -74,6 +74,8 @@ Signatures are exact. All code is fully typed (mypy strict also checks the tests
 
 ```python
 DEFAULT_MASTER = "local[*]"
+LOG_LEVEL = "ERROR"
+QUIET_CONFIG = {"spark.ui.showConsoleProgress": "false"}   # no progress bar; caller config may override
 
 def use_current_python(environ: MutableMapping[str, str]) -> None:
     """Point Spark's Python workers at the running interpreter."""
@@ -86,8 +88,8 @@ def create_spark_session(
 ) -> SparkSession:
     # 1. use_current_python(os.environ)
     # 2. builder = SparkSession.builder.appName(app_name).master(master)
-    # 3. for key, value in (config or {}).items(): builder = builder.config(key, value)
-    # 4. return builder.getOrCreate()
+    # 3. for key, value in {**QUIET_CONFIG, **(config or {})}.items(): builder = builder.config(key, value)
+    # 4. session = builder.getOrCreate(); session.sparkContext.setLogLevel(LOG_LEVEL); return session
 ```
 
 Unit tests patch the `SparkSession` name in this module with `mocker.patch.object(spark_session, "SparkSession")`,
@@ -96,7 +98,8 @@ never the class's `builder` attribute.
 ### 5.2 `student_rdd/models.py`
 
 ```python
-type MarkRange = tuple[int, int]          # (min, max)
+type MarkRange = tuple[int, int]  # (min, max)
+
 
 @dataclass(frozen=True, slots=True)
 class Student:
@@ -107,6 +110,7 @@ class Student:
     roll: str
     marks: int
     email: str
+
 
 @dataclass(frozen=True, slots=True)
 class StudentReport:
@@ -204,22 +208,33 @@ Only these RDD methods may be used: `textFile`, `filter`, `map`, `mapValues`, `r
 def format_report(report: StudentReport) -> str
 ```
 
-Exact output: 8 lines, each ending in `\n`. Mapping entries are sorted by key and joined with `", "`. Floats use 2
-decimals. An empty mapping prints `(none)`. Example (real data):
+Exact output: a two-line summary, then two tables, each preceded by a blank line and a title line. Every line ends in
+`\n` and has no trailing whitespace. Rows are sorted by key (the union of keys across the metrics in the table; a
+metric with no entry for a key shows `-`). The first column is left-aligned, the others right-aligned, columns are
+separated by two spaces and as wide as their longest cell. Floats use 2 decimals. A table with no rows prints `(none)`
+in place of its header and rows. Example (real data):
 
 ```
 Students: 1000
-Total marks by gender: Female=29636, Male=30461
 Passed: 630, Failed: 370
-Students per course: Cloud=192, DB=157, DSA=176, MVC=157, OOP=152, PF=166
-Total marks per course: Cloud=11443, DB=9270, DSA=10950, MVC=9585, OOP=8916, PF=9933
-Average marks per course: Cloud=59.60, DB=59.04, DSA=62.22, MVC=61.05, OOP=58.66, PF=59.84
-Min/max marks per course: Cloud=20/99, DB=20/98, DSA=20/99, MVC=22/99, OOP=20/99, PF=20/99
-Average age by gender: Female=28.49, Male=28.52
+
+By gender
+Gender  Total marks  Avg age
+Female        29636    28.49
+Male          30461    28.52
+
+By course
+Course  Students  Total marks  Avg marks  Min/max
+Cloud        192        11443      59.60    20/99
+DB           157         9270      59.04    20/98
+DSA          176        10950      62.22    20/99
+MVC          157         9585      61.05    22/99
+OOP          152         8916      58.66    20/99
+PF           166         9933      59.84    20/99
 ```
 
-Use one private helper `_join(values: Mapping[str, str]) -> str` (sorted `k=v`, or `(none)`). Callers pre-format
-values as strings: `str(int)`, `f"{x:.2f}"`, `f"{lo}/{hi}"`.
+Private helpers: `_table(headers, rows)` (layout), `_cell(values, key, render)` (value or `-`), and row builders for
+each table. Callers pre-format values as strings: `str(int)`, `f"{x:.2f}"`, `f"{lo}/{hi}"`.
 
 ### 5.7 `student_rdd/__main__.py`
 
@@ -289,6 +304,7 @@ Every test file basename is unique across the tree. Delete the `.gitkeep` files 
 
 ```python
 _DEFAULT = Student(age=28, gender="Female", name="Ann Lee", course="DB", roll="02984", marks=59, email="ann@x.com")
+
 
 class StudentFactory:
     @staticmethod
@@ -373,15 +389,15 @@ measured by coverage, so the integration coverage gate fails.
 - **analysis_test** (FakeRDD): every wrapper on a small hand-computed set of students (2 genders, 2+ courses,
   marks 50 and 51 present). An empty RDD gives zeros/`{}`. `load_students` skips the header and blank lines and calls
   `textFile` with the path. `build_report` marks the RDD cached and fills every field.
-- **report_test**: exact full string for a populated report, `(none)` for empty mappings, 2-decimal rounding, keys
-  sorted.
+- **report_test**: exact full string for a populated report, `(none)` for empty tables, 2-decimal rounding, rows
+  sorted, `-` for a key missing from one metric, no trailing whitespace, columns widen to the longest cell.
 - **main_test**: patch `create_spark_session`, `load_students`, `build_report` in the `__main__` module with
   `mocker.patch.object`. Cover: success → output written, return 0, `stop()` called. `build_report` raises → `stop()`
   still called and the exception propagates. Missing file → return 1, stderr message, `create_spark_session` not
   called. No args → `SystemExit` with code 2. Use `tmp_path` for an existing file and `capsys` for output.
 - **spark_session_test**: `use_current_python` overwrites an existing value in a plain dict. `create_spark_session`
   passes app name, master and each config pair to the builder and returns `getOrCreate()`'s result, with default
-  master and no config. It sets `os.environ["PYSPARK_PYTHON"]` (use `monkeypatch` to isolate the env).
+  master and only the quiet config. Caller config overrides the quiet defaults. It sets the log level to `ERROR`. It sets `os.environ["PYSPARK_PYTHON"]` (use `monkeypatch` to isolate the env).
 - **common_spark_session_local_spark_test**: the session-scoped fixture runs a real job,
   `spark.sparkContext.parallelize([1, 2, 3]).map(add_one).collect()`. Define `add_one` in the test module, not as a
   lambda.
@@ -394,12 +410,13 @@ measured by coverage, so the integration coverage gate fails.
   `Path(__file__).resolve().parents[2]`). Compares every report field with `tests/shared/constants.py`, using
   `pytest.approx(abs=0.005)` for averages.
 - **student_rdd_cli_subprocess_test**: `subprocess.run([sys.executable, "-m", "pyspark_aws_projects.student_rdd",
-  str(csv)], capture_output=True, text=True, check=False, timeout=180)`. Exit 0 and the report contains `Students: N`.
+  str(csv)], capture_output=True, text=True, check=False, timeout=180)`. Exit 0, the report contains `Students: N`, and stderr has no `[Stage` progress bar or `psutil` warning.
   A missing path gives exit 1 and the stderr message. (S603 may need `# noqa: S603`; the arguments are not user input.)
 
 ## 8. Tooling changes
 
 1. `uv add --group spark "pyspark>=4.3,<4.4"`. PySpark 4.3.0 supports Python 3.11–3.14 and needs Java 17+.
+   Also `uv add --group spark psutil`: without it every Python worker prints a "install psutil" warning.
 2. `pyproject.toml`:
    - `[tool.uv] default-groups = ["dev", "spark"]`. Plain `uv sync` and CI's `uv sync --locked` then install
      PySpark, and mypy (run from the project venv) sees PySpark's types.

@@ -5,6 +5,8 @@ from collections.abc import Mapping, MutableMapping
 from pyspark.sql import SparkSession
 
 DEFAULT_MASTER = "local[*]"
+LOG_LEVEL = "ERROR"
+QUIET_CONFIG = {"spark.ui.showConsoleProgress": "false"}
 
 
 def use_current_python(environ: MutableMapping[str, str]) -> None:
@@ -17,9 +19,11 @@ def create_spark_session(
     master: str = DEFAULT_MASTER,
     config: Mapping[str, str] | None = None,
 ) -> SparkSession:
-    """Create (or reuse) a local SparkSession whose workers use this interpreter."""
+    """Create (or reuse) a quiet local SparkSession whose workers use this interpreter."""
     use_current_python(os.environ)
     builder = SparkSession.builder.appName(app_name).master(master)
-    for key, value in (config or {}).items():
+    for key, value in {**QUIET_CONFIG, **(config or {})}.items():
         builder = builder.config(key, value)
-    return builder.getOrCreate()
+    session = builder.getOrCreate()
+    session.sparkContext.setLogLevel(LOG_LEVEL)
+    return session

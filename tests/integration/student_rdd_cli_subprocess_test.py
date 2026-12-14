@@ -29,6 +29,8 @@ def test_cli_prints_report_for_csv(tmp_path: Path) -> None:
     assert result.returncode == 0, result.stderr
     assert "Students: 3\n" in result.stdout
     assert "Passed: 2, Failed: 1\n" in result.stdout
+    assert "[Stage" not in result.stderr
+    assert "psutil" not in result.stderr
 
 
 def test_cli_reports_missing_file(tmp_path: Path) -> None:

@@ -23,6 +23,7 @@ dev = [
     "ruff",
 ]
 spark = [
+    "psutil>=7.2.2",
     "pyspark>=4.3,<4.4",
 ]
 
