@@ -3,7 +3,7 @@ from typing import TYPE_CHECKING
 from pyspark.sql import functions as sf
 from pyspark.sql.types import IntegerType
 
-from pyspark_aws_projects.employee_df.models import Employee, SalaryRange
+from pyspark_aws_projects.employee_df.models import Employee, EmployeeReport, SalaryRange
 from pyspark_aws_projects.employee_df.rows import (
     MAX_SALARY,
     MIN_SALARY,
@@ -14,7 +14,7 @@ from pyspark_aws_projects.employee_df.rows import (
     to_salary_ranges,
     to_values,
 )
-from pyspark_aws_projects.employee_df.rules import SENIOR_AGE, raised_salary
+from pyspark_aws_projects.employee_df.rules import BONUS_DEPARTMENT, BONUS_STATE, SENIOR_AGE, raised_salary
 from pyspark_aws_projects.employee_df.schema import (
     AGE,
     BONUS,
@@ -95,3 +95,28 @@ def seniors(employees: "DataFrame") -> "DataFrame":
 def save_seniors(employees: "DataFrame", path: str) -> None:
     """Write the seniors as one CSV file with a header, replacing any previous output."""
     seniors(employees).coalesce(1).write.mode("overwrite").option("header", True).csv(path)  # noqa: FBT003
+
+
+def _bonus_task(employees: "DataFrame") -> tuple[float | None, list[Employee]]:
+    """Task 8: the average bonus, and the employees above it (none when there is no average)."""
+    average = average_bonus(employees, BONUS_STATE)
+    return average, ([] if average is None else bonus_above(employees, BONUS_STATE, BONUS_DEPARTMENT, average))
+
+
+def build_report(employees: "DataFrame") -> EmployeeReport:
+    """Run every task on the cached employees and collect the answers."""
+    employees = employees.cache()
+    average, above_average = _bonus_task(employees)
+    return EmployeeReport(
+        total_employees=count_employees(employees),
+        departments=department_names(employees),
+        employees_per_department=employees_per_department(employees),
+        employees_per_state=employees_per_state(employees),
+        employees_per_state_and_department=employees_per_state_and_department(employees),
+        salary_ranges=salary_ranges_by_department(employees),
+        average_bonus=average,
+        bonus_above_average=above_average,
+        raised_employees=seniors(employees).count(),
+        total_salary=total_salary(employees),
+        total_salary_after_raise=total_salary(with_raised_salary(employees)),
+    )

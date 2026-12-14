@@ -10,6 +10,7 @@ from pyspark_aws_projects.employee_df import analysis
 from pyspark_aws_projects.employee_df.analysis import (
     average_bonus,
     bonus_above,
+    build_report,
     count_employees,
     department_names,
     employees_per_department,
@@ -23,10 +24,11 @@ from pyspark_aws_projects.employee_df.analysis import (
     total_salary,
     with_raised_salary,
 )
-from pyspark_aws_projects.employee_df.models import SalaryRange
+from pyspark_aws_projects.employee_df.models import EmployeeReport, SalaryRange
 from pyspark_aws_projects.employee_df.rows import MAX_SALARY, MIN_SALARY
 from pyspark_aws_projects.employee_df.rules import raised_salary
 from pyspark_aws_projects.employee_df.schema import AGE, DEPARTMENT, EMPLOYEE_ID, EMPLOYEE_SCHEMA, SALARY, STATE
+from tests.shared.constants import EMPLOYEE_SAMPLE_REPORT
 from tests.shared.factories.employee import EmployeeFactory
 
 if TYPE_CHECKING:
@@ -180,3 +182,47 @@ def test_save_seniors_writes_one_csv_file_of_the_filtered_frame(frame: MagicMock
     writer.mode.assert_called_once_with("overwrite")
     writer.mode.return_value.option.assert_called_once_with("header", True)
     writer.mode.return_value.option.return_value.csv.assert_called_once_with("out")
+
+
+def _patch_wrappers(mocker: MockerFixture) -> dict[str, MagicMock]:
+    report = EMPLOYEE_SAMPLE_REPORT
+    values = {
+        "count_employees": report.total_employees,
+        "department_names": report.departments,
+        "employees_per_department": report.employees_per_department,
+        "employees_per_state": report.employees_per_state,
+        "employees_per_state_and_department": report.employees_per_state_and_department,
+        "salary_ranges_by_department": report.salary_ranges,
+        "average_bonus": report.average_bonus,
+        "bonus_above": report.bonus_above_average,
+        "total_salary": report.total_salary,
+        "with_raised_salary": MagicMock(name="raised"),
+        "seniors": MagicMock(name="seniors"),
+    }
+    patched = {name: mocker.patch.object(analysis, name, return_value=value) for name, value in values.items()}
+    patched["seniors"].return_value.count.return_value = report.raised_employees
+    patched["total_salary"].side_effect = [report.total_salary, report.total_salary_after_raise]
+    return patched
+
+
+def test_build_report_caches_and_maps_every_wrapper_into_its_field(frame: MagicMock, mocker: MockerFixture) -> None:
+    patched = _patch_wrappers(mocker)
+
+    assert build_report(cast("DataFrame", frame)) == EMPLOYEE_SAMPLE_REPORT
+    frame.cache.assert_called_once_with()
+    patched["seniors"].assert_called_once_with(frame.cache.return_value)
+    patched["with_raised_salary"].assert_called_once_with(frame.cache.return_value)
+    patched["total_salary"].assert_any_call(patched["with_raised_salary"].return_value)
+    patched["bonus_above"].assert_called_once_with(frame.cache.return_value, "NY", "Finance", 1500.0)
+
+
+def test_build_report_skips_the_bonus_filter_when_there_is_no_average(frame: MagicMock, mocker: MockerFixture) -> None:
+    patched = _patch_wrappers(mocker)
+    patched["average_bonus"].return_value = None
+
+    report = build_report(cast("DataFrame", frame))
+
+    assert isinstance(report, EmployeeReport)
+    assert report.average_bonus is None
+    assert report.bonus_above_average == []
+    patched["bonus_above"].assert_not_called()

@@ -1,4 +1,6 @@
+from pyspark_aws_projects.employee_df.models import EmployeeReport, SalaryRange
 from pyspark_aws_projects.student_rdd.models import StudentReport
+from tests.shared.factories.employee import EmployeeFactory
 
 # Answers for the real StudentData.csv (see specs/student-rdd/SPEC.md, reference answers).
 STUDENT_REFERENCE_REPORT = StudentReport(
@@ -25,4 +27,51 @@ STUDENT_REFERENCE_REPORT = StudentReport(
         "PF": (20, 99),
     },
     average_age_by_gender={"Female": 28.4890, "Male": 28.5230},
+)
+
+# Hand-computed sample for employee_df (see specs/employee-df/SPEC.md, sample set). Keep the list order.
+EMPLOYEE_SAMPLE = [
+    EmployeeFactory.build(
+        employee_id=1005, employee_name="Ann Lee", department="Finance", state="NY", salary=3000, age=30, bonus=700
+    ),
+    EmployeeFactory.build(
+        employee_id=1002, employee_name="Bob Ray", department="Finance", state="NY", salary=4000, age=45, bonus=1500
+    ),
+    EmployeeFactory.build(
+        employee_id=1007, employee_name="Cid Fox", department="Finance", state="NY", salary=5000, age=46, bonus=1800
+    ),
+    EmployeeFactory.build(
+        employee_id=1003, employee_name="Dan Cho", department="Finance", state="NY", salary=3500, age=28, bonus=1600
+    ),
+    EmployeeFactory.build(
+        employee_id=1001, employee_name="Dee Kim", department="HR", state="NY", salary=6000, age=50, bonus=1900
+    ),
+    EmployeeFactory.build(
+        employee_id=1004, employee_name="Eve Poe", department="Finance", state="CA", salary=6000, age=25, bonus=2000
+    ),
+    EmployeeFactory.build(
+        employee_id=1006, employee_name="Fay Orr", department="HR", state="CA", salary=2000, age=46, bonus=600
+    ),
+    EmployeeFactory.build(
+        employee_id=1008, employee_name="Gus Ivy", department="Sales", state="CA", salary=4500, age=40, bonus=800
+    ),
+]
+EMPLOYEE_SAMPLE_REPORT = EmployeeReport(
+    total_employees=8,
+    departments=["Finance", "HR", "Sales"],
+    employees_per_department={"Finance": 5, "HR": 2, "Sales": 1},
+    employees_per_state={"CA": 3, "NY": 5},
+    employees_per_state_and_department={
+        ("CA", "Finance"): 1,
+        ("CA", "HR"): 1,
+        ("CA", "Sales"): 1,
+        ("NY", "Finance"): 4,
+        ("NY", "HR"): 1,
+    },
+    salary_ranges=[SalaryRange("Sales", 4500, 4500), SalaryRange("HR", 2000, 6000), SalaryRange("Finance", 3000, 6000)],
+    average_bonus=1500.0,
+    bonus_above_average=[EMPLOYEE_SAMPLE[3], EMPLOYEE_SAMPLE[2]],
+    raised_employees=3,
+    total_salary=34000,
+    total_salary_after_raise=35500,
 )

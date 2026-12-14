@@ -153,7 +153,7 @@ Branch: `feat/employee-df-analysis` (base `master`). Sessions run in order; each
 - Acceptance criteria: 100% unit coverage across `employee_df`. Every function ≤ 40 lines and complexity ≤ 5.
   Output format matches SPEC §5.7 byte for byte.
 - Out of scope: CLI, real Spark.
-- [ ] Done
+- [x] Done
 - [ ] Approved
 
 ### Session 7: Integration tests against real Spark and the file system
