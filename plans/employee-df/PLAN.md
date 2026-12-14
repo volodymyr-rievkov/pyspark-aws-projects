@@ -132,7 +132,7 @@ Branch: `feat/employee-df-analysis` (base `master`). Sessions run in order; each
 - Acceptance criteria: 100% coverage of `analysis.py` so far. Importing `analysis` emits no warning (check with
   `pytest -W error::UserWarning` on this test file).
 - Out of scope: `build_report`, real Spark.
-- [ ] Done
+- [x] Done
 - [ ] Approved
 
 ### Session 6: Report model, build_report and formatting

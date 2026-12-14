@@ -1,20 +1,34 @@
 from typing import TYPE_CHECKING
 
 from pyspark.sql import functions as sf
+from pyspark.sql.types import IntegerType
 
-from pyspark_aws_projects.employee_df.models import SalaryRange
+from pyspark_aws_projects.employee_df.models import Employee, SalaryRange
 from pyspark_aws_projects.employee_df.rows import (
     MAX_SALARY,
     MIN_SALARY,
+    single_value,
     to_counts,
+    to_employees,
     to_pair_counts,
     to_salary_ranges,
     to_values,
 )
-from pyspark_aws_projects.employee_df.schema import DEPARTMENT, EMPLOYEE_SCHEMA, SALARY, STATE
+from pyspark_aws_projects.employee_df.rules import SENIOR_AGE, raised_salary
+from pyspark_aws_projects.employee_df.schema import (
+    AGE,
+    BONUS,
+    DEPARTMENT,
+    EMPLOYEE_ID,
+    EMPLOYEE_SCHEMA,
+    SALARY,
+    STATE,
+)
 
 if TYPE_CHECKING:
     from pyspark.sql import DataFrame, SparkSession
+
+raised_salary_udf = sf.udf(raised_salary, IntegerType(), useArrow=False)
 
 
 def load_employees(spark: "SparkSession", path: str) -> "DataFrame":
@@ -48,3 +62,36 @@ def salary_ranges_by_department(employees: "DataFrame") -> list[SalaryRange]:
     """Min and max salary per department, ordered by max then min ascending."""
     ranges = employees.groupBy(DEPARTMENT).agg(sf.min(SALARY).alias(MIN_SALARY), sf.max(SALARY).alias(MAX_SALARY))
     return to_salary_ranges(ranges.orderBy(sf.col(MAX_SALARY).asc(), sf.col(MIN_SALARY).asc()).collect())
+
+
+def average_bonus(employees: "DataFrame", state: str) -> float | None:
+    """Average bonus over every employee in the state, or None when there are no values."""
+    average: float | None = single_value(employees.filter(sf.col(STATE) == state).agg(sf.avg(BONUS)).collect())
+    return average
+
+
+def bonus_above(employees: "DataFrame", state: str, department: str, threshold: float) -> list[Employee]:
+    """Employees of the state and department whose bonus is strictly above the threshold, by id."""
+    matching = employees.filter(
+        (sf.col(STATE) == state) & (sf.col(DEPARTMENT) == department) & (sf.col(BONUS) > threshold)
+    )
+    return to_employees(matching.orderBy(EMPLOYEE_ID).collect())
+
+
+def with_raised_salary(employees: "DataFrame") -> "DataFrame":
+    """Replace salary with the raised salary computed by the UDF."""
+    return employees.withColumn(SALARY, raised_salary_udf(sf.col(AGE), sf.col(SALARY)))
+
+
+def total_salary(employees: "DataFrame") -> int:
+    return single_value(employees.agg(sf.sum(SALARY)).collect()) or 0
+
+
+def seniors(employees: "DataFrame") -> "DataFrame":
+    """Employees strictly older than the senior age."""
+    return employees.filter(sf.col(AGE) > SENIOR_AGE)
+
+
+def save_seniors(employees: "DataFrame", path: str) -> None:
+    """Write the seniors as one CSV file with a header, replacing any previous output."""
+    seniors(employees).coalesce(1).write.mode("overwrite").option("header", True).csv(path)  # noqa: FBT003

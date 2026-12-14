@@ -2,19 +2,32 @@ from typing import TYPE_CHECKING, cast
 from unittest.mock import MagicMock
 
 from pyspark.sql import Row
+from pyspark.sql.types import IntegerType
+from pyspark.util import PythonEvalType
+from pytest_mock import MockerFixture
 
+from pyspark_aws_projects.employee_df import analysis
 from pyspark_aws_projects.employee_df.analysis import (
+    average_bonus,
+    bonus_above,
     count_employees,
     department_names,
     employees_per_department,
     employees_per_state,
     employees_per_state_and_department,
     load_employees,
+    raised_salary_udf,
     salary_ranges_by_department,
+    save_seniors,
+    seniors,
+    total_salary,
+    with_raised_salary,
 )
 from pyspark_aws_projects.employee_df.models import SalaryRange
 from pyspark_aws_projects.employee_df.rows import MAX_SALARY, MIN_SALARY
-from pyspark_aws_projects.employee_df.schema import DEPARTMENT, EMPLOYEE_SCHEMA, SALARY, STATE
+from pyspark_aws_projects.employee_df.rules import raised_salary
+from pyspark_aws_projects.employee_df.schema import AGE, DEPARTMENT, EMPLOYEE_ID, EMPLOYEE_SCHEMA, SALARY, STATE
+from tests.shared.factories.employee import EmployeeFactory
 
 if TYPE_CHECKING:
     from pyspark.sql import DataFrame, SparkSession
@@ -90,3 +103,80 @@ def test_salary_ranges_by_department_aggregates_min_and_max(frame: MagicMock, fu
         functions.col.return_value.asc.return_value, functions.col.return_value.asc.return_value
     )
     assert [call.args for call in functions.col.call_args_list] == [(MAX_SALARY,), (MIN_SALARY,)]
+
+
+def test_raised_salary_udf_wraps_the_rule_as_a_row_at_a_time_integer_udf() -> None:
+    assert raised_salary_udf.func is raised_salary
+    assert raised_salary_udf.returnType == IntegerType()
+    assert raised_salary_udf.evalType == PythonEvalType.SQL_BATCHED_UDF
+
+
+def test_average_bonus_returns_the_single_aggregate_value(frame: MagicMock, functions: MagicMock) -> None:
+    frame.filter.return_value.agg.return_value.collect.return_value = [Row(**{"avg(bonus)": 1500.0})]
+
+    assert average_bonus(cast("DataFrame", frame), "NY") == 1500.0
+    functions.avg.assert_called_once_with("bonus")
+    frame.filter.return_value.agg.assert_called_once_with(functions.avg.return_value)
+
+
+def test_average_bonus_is_none_when_there_are_no_values(frame: MagicMock, functions: MagicMock) -> None:
+    frame.filter.return_value.agg.return_value.collect.return_value = [Row(**{"avg(bonus)": None})]
+
+    assert average_bonus(cast("DataFrame", frame), "NY") is None
+
+
+def test_bonus_above_converts_rows_ordered_by_employee_id(frame: MagicMock, functions: MagicMock) -> None:
+    functions.col.return_value.__gt__.return_value = True
+    employee = EmployeeFactory.build()
+    ordered = frame.filter.return_value.orderBy
+    ordered.return_value.collect.return_value = [EmployeeFactory.build_row()]
+
+    assert bonus_above(cast("DataFrame", frame), "NY", "Finance", 1.5) == [employee]
+    frame.filter.assert_called_once()
+    ordered.assert_called_once_with(EMPLOYEE_ID)
+
+
+def test_with_raised_salary_replaces_salary_with_the_udf_result(
+    frame: MagicMock, functions: MagicMock, mocker: MockerFixture
+) -> None:
+    udf = mocker.patch.object(analysis, "raised_salary_udf")
+
+    result = with_raised_salary(cast("DataFrame", frame))
+
+    udf.assert_called_once_with(functions.col.return_value, functions.col.return_value)
+    assert [call.args for call in functions.col.call_args_list] == [(AGE,), (SALARY,)]
+    frame.withColumn.assert_called_once_with(SALARY, udf.return_value)
+    assert result is frame.withColumn.return_value
+
+
+def test_total_salary_returns_the_sum(frame: MagicMock, functions: MagicMock) -> None:
+    frame.agg.return_value.collect.return_value = [Row(**{"sum(salary)": 9})]
+
+    assert total_salary(cast("DataFrame", frame)) == 9
+    functions.sum.assert_called_once_with(SALARY)
+    frame.agg.assert_called_once_with(functions.sum.return_value)
+
+
+def test_total_salary_is_zero_when_the_sum_is_null(frame: MagicMock, functions: MagicMock) -> None:
+    frame.agg.return_value.collect.return_value = [Row(**{"sum(salary)": None})]
+
+    assert total_salary(cast("DataFrame", frame)) == 0
+
+
+def test_seniors_filters_once(frame: MagicMock, functions: MagicMock) -> None:
+    functions.col.return_value.__gt__.return_value = True
+    assert seniors(cast("DataFrame", frame)) is frame.filter.return_value
+    functions.col.assert_called_once_with(AGE)
+    frame.filter.assert_called_once()
+
+
+def test_save_seniors_writes_one_csv_file_of_the_filtered_frame(frame: MagicMock, functions: MagicMock) -> None:
+    functions.col.return_value.__gt__.return_value = True
+    save_seniors(cast("DataFrame", frame), "out")
+
+    frame.filter.assert_called_once()
+    frame.filter.return_value.coalesce.assert_called_once_with(1)
+    writer = frame.filter.return_value.coalesce.return_value.write
+    writer.mode.assert_called_once_with("overwrite")
+    writer.mode.return_value.option.assert_called_once_with("header", True)
+    writer.mode.return_value.option.return_value.csv.assert_called_once_with("out")
