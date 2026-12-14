@@ -5,7 +5,8 @@ Hands-on PySpark and AWS projects (RDD, DataFrames, ALS, streaming, ETL, CDC), i
 ## Layout
 Six course projects (see the PySpark & AWS Udemy course), one subpackage each under `src/pyspark_aws_projects/`:
 `student_rdd`, `employee_df`, `als_recommender`, `streaming`, `etl_postgres`, `cdc`. Each has a short `README.md`
-(goal, data, tasks). `student_rdd`, `employee_df`, `als_recommender` and `streaming` are implemented; the rest are **skeletons**.
+(goal, data, tasks). `student_rdd`, `employee_df`, `als_recommender`, `streaming` and `etl_postgres` are implemented; the rest are
+**skeletons**.
 
 ## Setup
 ```
@@ -22,12 +23,16 @@ uv run pre-commit install -c .tokensave-hooks.yaml --hook-type post-commit --hoo
 
 ## Tests
 ```
+docker compose -f docker-compose.test.yaml up -d --wait
 uv run pytest -m unit
 uv run pytest -m integration
 ```
-Integration tests start a local Spark, so they need Java 17+. The reference-data tests skip when
+Integration tests start a local Spark, so they need Java 17+. The `etl_postgres` ones also need Postgres from the
+compose command above (they fail, never skip, without it), and the first run downloads the JDBC driver jar.
+The `postgres` dependency group (psycopg) is installed by `uv sync`; `.env.example` lists the `ETL_POSTGRES_*`
+settings for running the CLI. The reference-data tests skip when
 `data/StudentData.csv`, `data/OfficeDataProject.csv` or the `als_recommender` files (`data/ratings.csv`,
-`data/movies.csv`) or `data/streaming/WordData.txt` are missing. Writing files (`employee_df --output` and its
+`data/movies.csv`) or `data/streaming/WordData.txt` or `data/etl_postgres/WordData.txt` are missing. Writing files (`employee_df --output` and its
 writer tests) on Windows needs winutils + `HADOOP_HOME`; those tests skip without it. The `streaming` integration
 tests write checkpoint files, so on Windows they need `HADOOP_HOME` too.
 `als_recommender` needs the `ml` group (numpy, installed by default); its default run takes about 2 minutes and

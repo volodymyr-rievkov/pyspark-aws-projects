@@ -178,7 +178,7 @@ spec and this plan are committed first as a `docs(etl-postgres)` commit.
      `Connection refused` traceback, exit ≠ 0). Start compose again afterwards if more work follows.
   Don't commit `.env`.
 - Out of scope: new features, friendlier JDBC errors, RDS.
-- [ ] Done
+- [x] Done
 - [ ] Approved
 
 ### After the block
