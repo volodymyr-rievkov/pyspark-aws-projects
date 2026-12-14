@@ -116,7 +116,7 @@ spec and this plan are committed first as a `docs(etl-postgres)` commit.
 - Acceptance criteria: 100% coverage of `summary.py` and `report.py`; byte-for-byte match with §7.4. Uses
   `common.words.to_word_counts` and `common.table.format_table`; no new sort or table code. Complexity ≤ 5.
 - Out of scope: Spark wrappers, CLI.
-- [ ] Done
+- [x] Done
 - [ ] Approved
 
 ### Session 5: Spark wrappers (unit)

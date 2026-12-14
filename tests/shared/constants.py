@@ -5,6 +5,7 @@ from pyspark_aws_projects.streaming.models import WordCountReport
 from pyspark_aws_projects.student_rdd.models import StudentReport
 from tests.shared.factories.als import GridResultFactory, MovieFactory, RatingFactory, RecommendationFactory
 from tests.shared.factories.employee import EmployeeFactory
+from tests.shared.factories.etl_postgres import WordSummaryFactory
 from tests.shared.factories.words import WordCountFactory
 
 # Answers for the real StudentData.csv (see specs/student-rdd/SPEC.md, reference answers).
@@ -208,3 +209,7 @@ STREAMING_REFERENCE_COUNTS = [
     WordCountFactory.build(word="Laptop", count=5),
     WordCountFactory.build(word="Mobile", count=5),
 ]
+
+# Sample for etl_postgres (see specs/etl-postgres/SPEC.md, sample sets): 4 lines, 6 words, 4 distinct; top 3 summarized.
+ETL_SAMPLE_TEXT = b"the cat  the\r\nThe\tdog\n\ncat\n"
+ETL_SAMPLE_SUMMARY = WordSummaryFactory.build()
