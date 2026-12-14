@@ -99,7 +99,8 @@ Branch: `feat/employee-df-analysis` (base `master`). Sessions run in order; each
   `employees_per_state`, `employees_per_state_and_department`, `salary_ranges_by_department`.
 - Files to touch: `src/pyspark_aws_projects/employee_df/analysis.py`,
   `tests/unit/pyspark_aws_projects/employee_df/conftest.py` (`frame`, `functions`, SPEC §7.2),
-  `tests/unit/pyspark_aws_projects/employee_df/analysis_test.py`.
+  `tests/unit/pyspark_aws_projects/employee_df/analysis_test.py`, `pyproject.toml` (add `--import-mode=importlib` to
+  pytest `addopts`, so `analysis_test.py` doesn't collide with `student_rdd`'s; SPEC §7.1).
 - Tests to write first (red): `load_employees` chains `read.schema(EMPLOYEE_SCHEMA)`, `option("header", True)`,
   `option("mode", "FAILFAST")` and `csv(path)`, and returns the result. For each grouping wrapper, set the terminal
   `collect.return_value` to `Row`s and assert the converted result plus the grouping call with the schema
@@ -110,7 +111,7 @@ Branch: `feat/employee-df-analysis` (base `master`). Sessions run in order; each
   mypy is clean with the `MagicMock` → `cast("DataFrame", ...)` pattern. If that cast pattern fails mypy or ruff,
   stop and report.
 - Out of scope: tasks 8–10, `build_report`, real Spark.
-- [ ] Done
+- [x] Done
 - [ ] Approved
 
 ### Session 5: Bonus filter, the salary UDF and the senior writer (tasks 8–10)

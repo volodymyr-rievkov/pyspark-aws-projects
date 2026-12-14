@@ -34,7 +34,7 @@ default-groups = ["dev", "spark"]
 pythonpath = ["."]
 testpaths = ["tests"]
 python_files = ["*_test.py"]
-addopts = ["--strict-markers", "--strict-config", "-ra"]
+addopts = ["--strict-markers", "--strict-config", "-ra", "--import-mode=importlib"]
 xfail_strict = true
 markers = [
     "unit: tests of a single unit in isolation",

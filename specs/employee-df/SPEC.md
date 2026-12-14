@@ -95,6 +95,7 @@ Signatures are exact. Code is fully typed (mypy strict also checks the tests). D
 EMPTY = "(none)"
 GAP = "  "
 
+
 def format_table(headers: Sequence[str], rows: Sequence[Sequence[str]], left_aligned: int = 1) -> list[str]:
     """Lay out rows under headers; the first `left_aligned` columns align left, the rest right."""
     # no rows -> [EMPTY]
@@ -119,15 +120,17 @@ BONUS = "bonus"
 COLUMNS = (EMPLOYEE_ID, EMPLOYEE_NAME, DEPARTMENT, STATE, SALARY, AGE, BONUS)
 HEADER = ",".join(COLUMNS)
 
-EMPLOYEE_SCHEMA = StructType([
-    StructField(EMPLOYEE_ID, IntegerType()),
-    StructField(EMPLOYEE_NAME, StringType()),
-    StructField(DEPARTMENT, StringType()),
-    StructField(STATE, StringType()),
-    StructField(SALARY, IntegerType()),
-    StructField(AGE, IntegerType()),
-    StructField(BONUS, IntegerType()),
-])  # nullable (the default): Spark forces nullable on file reads anyway
+EMPLOYEE_SCHEMA = StructType(
+    [
+        StructField(EMPLOYEE_ID, IntegerType()),
+        StructField(EMPLOYEE_NAME, StringType()),
+        StructField(DEPARTMENT, StringType()),
+        StructField(STATE, StringType()),
+        StructField(SALARY, IntegerType()),
+        StructField(AGE, IntegerType()),
+        StructField(BONUS, IntegerType()),
+    ]
+)  # nullable (the default): Spark forces nullable on file reads anyway
 ```
 
 ### 5.3 `employee_df/models.py`
@@ -154,13 +157,13 @@ class SalaryRange:
 @dataclass(frozen=True, slots=True)
 class EmployeeReport:
     total_employees: int
-    departments: list[str]                                   # sorted
+    departments: list[str]  # sorted
     employees_per_department: dict[str, int]
     employees_per_state: dict[str, int]
-    employees_per_state_and_department: dict[tuple[str, str], int]   # key (state, department)
-    salary_ranges: list[SalaryRange]                         # task-7 order
-    average_bonus: float | None                              # None when the state has no bonus values
-    bonus_above_average: list[Employee]                      # ordered by employee_id
+    employees_per_state_and_department: dict[tuple[str, str], int]  # key (state, department)
+    salary_ranges: list[SalaryRange]  # task-7 order
+    average_bonus: float | None  # None when the state has no bonus values
+    bonus_above_average: list[Employee]  # ordered by employee_id
     raised_employees: int
     total_salary: int
     total_salary_after_raise: int
@@ -169,10 +172,11 @@ class EmployeeReport:
 ### 5.4 `employee_df/rules.py` (pure, no pyspark import)
 
 ```python
-SENIOR_AGE = 45          # tasks 9 and 10: strictly older than this
+SENIOR_AGE = 45  # tasks 9 and 10: strictly older than this
 RAISE_AMOUNT = 500
 BONUS_STATE = "NY"
 BONUS_DEPARTMENT = "Finance"
+
 
 def raised_salary(age: int | None, salary: int | None) -> int | None:
     """Task-9 rule: add the raise when age > SENIOR_AGE; nulls pass through unchanged."""
@@ -431,7 +435,7 @@ tests/
     └── employee_df_cli_subprocess_test.py         CLI ↔ Python subprocess
 ```
 
-Every test file basename is unique across the tree. Delete `tests/unit/pyspark_aws_projects/employee_df/.gitkeep`.
+Test files may share a basename across projects (e.g. `analysis_test.py`); pytest runs with `--import-mode=importlib`. Delete `tests/unit/pyspark_aws_projects/employee_df/.gitkeep`.
 Schema and models have no logic. They're covered through the tests that use them, with no test file of their own
 (the same as `student_rdd/models.py`).
 
@@ -490,6 +494,7 @@ mock collapses to `False`, so unit tests don't assert filter expressions. Integr
 @pytest.fixture
 def employee_csv(tmp_path: Path) -> Callable[[Sequence[str]], Path]:
     """Write HEADER plus the given lines to a CSV in tmp_path and return its path."""
+
 
 @pytest.fixture
 def local_writes() -> None:
