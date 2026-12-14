@@ -5,7 +5,7 @@ Hands-on PySpark and AWS projects (RDD, DataFrames, ALS, streaming, ETL, CDC), i
 ## Layout
 Six course projects (see the PySpark & AWS Udemy course), one subpackage each under `src/pyspark_aws_projects/`:
 `student_rdd`, `employee_df`, `als_recommender`, `streaming`, `etl_postgres`, `cdc`. Each has a short `README.md`
-(goal, data, tasks). `student_rdd`, `employee_df` and `als_recommender` are implemented; the rest are **skeletons**.
+(goal, data, tasks). `student_rdd`, `employee_df`, `als_recommender` and `streaming` are implemented; the rest are **skeletons**.
 
 ## Setup
 ```
@@ -27,8 +27,9 @@ uv run pytest -m integration
 ```
 Integration tests start a local Spark, so they need Java 17+. The reference-data tests skip when
 `data/StudentData.csv`, `data/OfficeDataProject.csv` or the `als_recommender` files (`data/ratings.csv`,
-`data/movies.csv`) are missing. Writing files (`employee_df --output` and its
-writer tests) on Windows needs winutils + `HADOOP_HOME`; those tests skip without it.
+`data/movies.csv`) or `data/streaming/WordData.txt` are missing. Writing files (`employee_df --output` and its
+writer tests) on Windows needs winutils + `HADOOP_HOME`; those tests skip without it. The `streaming` integration
+tests write checkpoint files, so on Windows they need `HADOOP_HOME` too.
 `als_recommender` needs the `ml` group (numpy, installed by default); its default run takes about 2 minutes and
 `--course-grid` 30+.
 

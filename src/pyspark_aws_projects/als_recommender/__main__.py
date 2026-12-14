@@ -12,17 +12,10 @@ from pyspark_aws_projects.als_recommender.pipeline import (
 )
 from pyspark_aws_projects.als_recommender.report import format_report
 from pyspark_aws_projects.als_recommender.tuning import COURSE_GRID, DEFAULT_BLOCKS, DEFAULT_SEED, SMALL_GRID
+from pyspark_aws_projects.common.cli import positive_int
 from pyspark_aws_projects.common.spark_session import create_spark_session
 
 APP_NAME = "als-recommender"
-
-
-def positive_int(value: str) -> int:
-    """Parse an integer of at least 1 for argparse."""
-    number = int(value)
-    if number < 1:
-        raise argparse.ArgumentTypeError(f"must be a positive integer: {value}")  # noqa: TRY003
-    return number
 
 
 def _parse_args(argv: Sequence[str] | None) -> argparse.Namespace:

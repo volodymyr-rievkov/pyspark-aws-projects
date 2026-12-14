@@ -1,9 +1,11 @@
 from pyspark_aws_projects.als_recommender.models import RecommenderReport
 from pyspark_aws_projects.als_recommender.tuning import Tuning
 from pyspark_aws_projects.employee_df.models import EmployeeReport, SalaryRange
+from pyspark_aws_projects.streaming.models import WordCountReport
 from pyspark_aws_projects.student_rdd.models import StudentReport
 from tests.shared.factories.als import GridResultFactory, MovieFactory, RatingFactory, RecommendationFactory
 from tests.shared.factories.employee import EmployeeFactory
+from tests.shared.factories.streaming import WordCountFactory
 
 # Answers for the real StudentData.csv (see specs/student-rdd/SPEC.md, reference answers).
 STUDENT_REFERENCE_REPORT = StudentReport(
@@ -172,3 +174,37 @@ ALS_REFERENCE_TEST = 20258
 ALS_REFERENCE_TEST_PREDICTIONS = 19437
 ALS_REFERENCE_TEST_RMSE = 0.8735979861750386
 ALS_REFERENCE_RECOMMENDATIONS = 3050
+
+STREAMING_SAMPLE_REPORT = WordCountReport(
+    lines_read=4,
+    counts=[
+        WordCountFactory.build(word="Mic", count=3),
+        WordCountFactory.build(word="Apple", count=2),
+        WordCountFactory.build(word="Bag", count=1),
+        WordCountFactory.build(word="mic", count=1),
+    ],
+)
+
+STREAMING_SAMPLE_FILES = {
+    "a.txt": b"Mic Apple\n  Mic\tmic\n\nApple.\r\n",
+    "b.txt": b"Bag Mic\n",
+    "_ignored.txt": b"Hidden\n",
+    ".hidden.txt": b"Hidden\n",
+    "sub/c.txt": b"Sub\n",
+}
+STREAMING_SAMPLE_COUNTS = [
+    WordCountFactory.build(word="Mic", count=3),
+    WordCountFactory.build(word="Apple", count=1),
+    WordCountFactory.build(word="Apple.", count=1),
+    WordCountFactory.build(word="Bag", count=1),
+    WordCountFactory.build(word="mic", count=1),
+]
+STREAMING_REFERENCE_COUNTS = [
+    WordCountFactory.build(word="Chair", count=15),
+    WordCountFactory.build(word="Apple", count=10),
+    WordCountFactory.build(word="Mic", count=10),
+    WordCountFactory.build(word="Bag", count=5),
+    WordCountFactory.build(word="Book", count=5),
+    WordCountFactory.build(word="Laptop", count=5),
+    WordCountFactory.build(word="Mobile", count=5),
+]

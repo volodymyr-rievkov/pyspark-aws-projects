@@ -1,6 +1,6 @@
 import os
 import sys
-from collections.abc import Callable, Iterator, Sequence
+from collections.abc import Callable, Iterator, Mapping, Sequence
 from dataclasses import asdict
 from functools import partial
 from pathlib import Path
@@ -14,6 +14,7 @@ from pyspark_aws_projects.als_recommender.schema import MOVIES_HEADER, RATINGS_H
 from pyspark_aws_projects.als_recommender.tuning import DEFAULT_SEED
 from pyspark_aws_projects.common.spark_session import create_spark_session
 from pyspark_aws_projects.employee_df.schema import HEADER
+from pyspark_aws_projects.streaming.stream import SPARK_CONFIG
 from tests.shared.constants import ALS_SAMPLE_MOVIES, ALS_SAMPLE_RATINGS, TEST_TUNING
 from tests.shared.factories.als import MovieFactory, RatingFactory
 
@@ -87,3 +88,30 @@ def als_sample_run(spark: SparkSession, tmp_path_factory: pytest.TempPathFactory
         load_ratings(spark, str(ratings)), load_movies(spark, str(movies)), TEST_TUNING, DEFAULT_SEED
     )
     return report
+
+
+@pytest.fixture(scope="module")
+def streaming_spark(spark: SparkSession) -> Iterator[SparkSession]:
+    """The session spark with SPARK_CONFIG applied for a module, restored afterwards."""
+    previous = {key: str(spark.conf.get(key)) for key in SPARK_CONFIG}
+    for key, value in SPARK_CONFIG.items():
+        spark.conf.set(key, value)
+    yield spark
+    for key, old in previous.items():
+        spark.conf.set(key, old)
+
+
+@pytest.fixture
+def text_folder(tmp_path: Path) -> Callable[[Mapping[str, bytes]], Path]:
+    """Write {relative name: bytes} under tmp_path/"in" (creating subfolders) and return that folder."""
+
+    def write(files: Mapping[str, bytes]) -> Path:
+        folder = tmp_path / "in"
+        folder.mkdir(exist_ok=True)
+        for name, content in files.items():
+            target = folder / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(content)
+        return folder
+
+    return write

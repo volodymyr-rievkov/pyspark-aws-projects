@@ -149,7 +149,3 @@ def test_main_without_arguments_is_a_usage_error(spark_mocks: SimpleNamespace) -
 
     assert exit_info.value.code == 2
     spark_mocks.create.assert_not_called()
-
-
-def test_positive_int_parses_a_positive_integer() -> None:
-    assert cli.positive_int("3") == 3
