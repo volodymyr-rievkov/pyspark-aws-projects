@@ -65,7 +65,7 @@ spec and this plan are committed first as a `docs(etl-postgres)` commit.
   is green.
 - Out of scope: any etl_postgres code. Any behavior change.
 - Commit: `refactor(common): ...`.
-- [ ] Done
+- [x] Done
 - [ ] Approved
 
 ### Session 2: Postgres service and the CI matrix flag

@@ -1,10 +1,6 @@
 from dataclasses import dataclass
 
-
-@dataclass(frozen=True, slots=True)
-class WordCount:
-    word: str
-    count: int
+from pyspark_aws_projects.common.words import WordCount
 
 
 @dataclass(frozen=True, slots=True)

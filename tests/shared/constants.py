@@ -5,7 +5,7 @@ from pyspark_aws_projects.streaming.models import WordCountReport
 from pyspark_aws_projects.student_rdd.models import StudentReport
 from tests.shared.factories.als import GridResultFactory, MovieFactory, RatingFactory, RecommendationFactory
 from tests.shared.factories.employee import EmployeeFactory
-from tests.shared.factories.streaming import WordCountFactory
+from tests.shared.factories.words import WordCountFactory
 
 # Answers for the real StudentData.csv (see specs/student-rdd/SPEC.md, reference answers).
 STUDENT_REFERENCE_REPORT = StudentReport(

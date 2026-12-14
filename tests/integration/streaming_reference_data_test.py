@@ -4,8 +4,9 @@ from pathlib import Path
 import pytest
 from pyspark.sql import SparkSession
 
+from pyspark_aws_projects.common.words import count_words
 from pyspark_aws_projects.streaming.models import WordCountReport
-from pyspark_aws_projects.streaming.stream import count_once, count_words, read_lines
+from pyspark_aws_projects.streaming.stream import count_once, read_lines
 from tests.shared.constants import STREAMING_REFERENCE_COUNTS
 
 REFERENCE_FILE = Path(__file__).resolve().parents[2] / "data" / "streaming" / "WordData.txt"

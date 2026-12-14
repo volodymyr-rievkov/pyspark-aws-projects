@@ -3,7 +3,7 @@ from typing import Any
 
 from pyspark.sql import Row
 
-from pyspark_aws_projects.streaming.models import WordCount
+from pyspark_aws_projects.common.words import WordCount
 
 _WORD_COUNT = WordCount(word="Mic", count=1)
 
