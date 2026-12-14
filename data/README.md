@@ -10,3 +10,6 @@ For `employee_df`: copy `OfficeDataProject.csv` from `Code/03-Spark DFs/` into `
 
 For `als_recommender`: copy `ratings.csv` and `movies.csv` from
 `Code/04-Collaborative filtering/Data Set/Colaborative Filtering Dataset/` into `data/`.
+
+For `streaming`: copy `WordData.txt` from `Code/05-Spark Streaming/` into `data/streaming/` (a folder, because
+the CLI reads every file in it; `06-ETL/WordData.txt` is a different file).

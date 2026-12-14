@@ -130,7 +130,7 @@ as a `docs(streaming)` commit.
   4. `--watch` without a timeout, then Ctrl+C: report what happens (clean exit, traceback, or a leftover Java
      process). Report only; don't change code.
 - Out of scope: new features, Ctrl+C handling.
-- [ ] Done
+- [x] Done
 - [ ] Approved
 
 ### After the block
