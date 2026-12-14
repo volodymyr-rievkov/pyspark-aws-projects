@@ -54,7 +54,7 @@ Branch: `feat/employee-df-analysis` (base `master`). Sessions run in order; each
   `uv run pytest -m integration tests/integration/common_*_test.py --cov=src/pyspark_aws_projects/common` ≥ 95%.
   CLI output on `data/StudentData.csv` is byte-identical to before (compare against the student SPEC §5.6 example).
 - Out of scope: any `employee_df` code.
-- [ ] Done
+- [x] Done
 - [ ] Approved
 
 ### Session 2: Schema, models, rules and the employee factory

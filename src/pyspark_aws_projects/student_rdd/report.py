@@ -1,28 +1,14 @@
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Mapping
 
+from pyspark_aws_projects.common.table import format_table
 from pyspark_aws_projects.student_rdd.models import StudentReport
 
-EMPTY = "(none)"
 MISSING = "-"
-GAP = "  "
 
 
 def _cell[T](values: Mapping[str, T], key: str, render: Callable[[T], str]) -> str:
     """Render values[key], or a placeholder when this metric has no entry for the key."""
     return render(values[key]) if key in values else MISSING
-
-
-def _table(headers: Sequence[str], rows: Sequence[Sequence[str]]) -> list[str]:
-    """Lay out rows under headers: first column left-aligned, the rest right-aligned."""
-    if not rows:
-        return [EMPTY]
-    widths = [max(len(cell) for cell in column) for column in zip(headers, *rows, strict=True)]
-    lines = [headers, *rows]
-    return [GAP.join(_align(i, cell, widths[i]) for i, cell in enumerate(line)) for line in lines]
-
-
-def _align(index: int, cell: str, width: int) -> str:
-    return cell.ljust(width) if index == 0 else cell.rjust(width)
 
 
 def _gender_rows(report: StudentReport) -> list[list[str]]:
@@ -62,8 +48,8 @@ def _range(bounds: tuple[int, int]) -> str:
 
 def format_report(report: StudentReport) -> str:
     """Render the summary plus per-gender and per-course tables, one newline-terminated line each."""
-    gender = _table(["Gender", "Total marks", "Avg age"], _gender_rows(report))
-    course = _table(["Course", "Students", "Total marks", "Avg marks", "Min/max"], _course_rows(report))
+    gender = format_table(["Gender", "Total marks", "Avg age"], _gender_rows(report))
+    course = format_table(["Course", "Students", "Total marks", "Avg marks", "Min/max"], _course_rows(report))
     lines = [
         f"Students: {report.total_students}",
         f"Passed: {report.passed}, Failed: {report.failed}",
