@@ -56,7 +56,7 @@ as a `docs(streaming)` commit.
   don't commit that check).
 - Out of scope: `report.py`, the `stream.py` functions, CLI.
 - [x] Done
-- [ ] Approved
+- [x] Approved
 
 ### Session 2: Report
 - Goal: SPEC §5.6 `format_report`.
@@ -68,7 +68,7 @@ as a `docs(streaming)` commit.
   function. Uses `common.table.format_table`; no new table code.
 - Out of scope: streaming wrappers, CLI.
 - [x] Done
-- [ ] Approved
+- [x] Approved
 
 ### Session 3: Streaming wrappers (unit)
 - Goal: SPEC §5.4 `stream.py`: `read_lines`, `count_words`, `count_once`, `watch`, `_complete_writer` (the
@@ -83,7 +83,7 @@ as a `docs(streaming)` commit.
   on the `pyspark.sql.streaming` types with no new `type: ignore`. If it isn't, stop and report.
 - Out of scope: real Spark, CLI.
 - [x] Done
-- [ ] Approved
+- [x] Approved
 
 ### Session 4: Integration tests against real Structured Streaming
 - Goal: prove the semantics (SPEC §7.3: `streaming_stream_spark_test`, `streaming_reference_data_test`).
@@ -98,7 +98,7 @@ as a `docs(streaming)` commit.
   checkpoint run 2 result in particular), stop and report.
 - Out of scope: CLI. Any change to `src/`: if a test reveals a bug, stop and report.
 - [x] Done
-- [ ] Approved
+- [x] Approved
 
 ### Session 5: Shared positive_int and the CLI entry point
 - Goal: SPEC §5.7 (move `positive_int` to `common/cli.py`) and §5.8 `__main__.py`.
@@ -112,7 +112,7 @@ as a `docs(streaming)` commit.
   `main` and `_parse_args` each ≤ 40 lines, complexity ≤ 5.
 - Out of scope: subprocess tests, docs.
 - [x] Done
-- [ ] Approved
+- [x] Approved
 
 ### Session 6: CLI subprocess tests, docs and the manual check
 - Goal: SPEC §7.3 `streaming_cli_subprocess_test` and the SPEC §10 doc updates.
@@ -131,7 +131,7 @@ as a `docs(streaming)` commit.
      process). Report only; don't change code.
 - Out of scope: new features, Ctrl+C handling.
 - [x] Done
-- [ ] Approved
+- [x] Approved
 
 ### After the block
 
