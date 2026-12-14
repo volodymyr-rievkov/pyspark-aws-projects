@@ -1,13 +1,37 @@
 name: Python Tests & Coverage
 
+# Tests run only for the projects a PR touches (see .github/projects.json and scripts/select_projects.py).
+# A change to a shared file (pyproject.toml, uv.lock, workflows, tests/shared, ...) runs every project.
 on:
   pull_request:
     branches: ["master"]
 
 jobs:
-  unit-tests:
+  plan:
     if: ${{ !github.event.repository.is_template }}
     runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.select.outputs.matrix }}
+      any: ${{ steps.select.outputs.any }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Select projects touched by the PR
+        id: select
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: python3 scripts/select_projects.py "origin/${BASE_REF}" >> "$GITHUB_OUTPUT"
+
+  unit-tests:
+    needs: plan
+    if: ${{ needs.plan.outputs.any == 'true' }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    name: unit-tests (${{ matrix.project }})
     steps:
       - uses: actions/checkout@v4
 
@@ -22,23 +46,28 @@ jobs:
           python-version-file: "pyproject.toml"
 
       - name: Install dependencies
-        run: uv sync --locked
+        run: uv sync --locked --no-default-groups --group dev ${{ matrix.group_flags }}
 
       - name: Run unit tests
-        run: uv run pytest -m unit --cov --cov-report=
+        run: uv run pytest -m unit ${{ matrix.unit }} --cov=${{ matrix.source }} --cov-report=
 
       - name: Upload coverage
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: coverage-unit
+          name: coverage-unit-${{ matrix.project }}
           path: .coverage
           include-hidden-files: true
           retention-days: 1
 
   integration-tests:
-    if: ${{ !github.event.repository.is_template }}
+    needs: plan
+    if: ${{ needs.plan.outputs.any == 'true' }}
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    name: integration-tests (${{ matrix.project }})
     steps:
       - uses: actions/checkout@v4
 
@@ -52,8 +81,15 @@ jobs:
         with:
           python-version-file: "pyproject.toml"
 
+      - name: Setup Java
+        if: ${{ matrix.java }}
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
       - name: Install dependencies
-        run: uv sync --locked
+        run: uv sync --locked --no-default-groups --group dev ${{ matrix.group_flags }}
 
       # No external services yet; re-enable with docker-compose.test.yaml if needed.
       # - name: Cache Docker images
@@ -65,7 +101,7 @@ jobs:
       #   run: docker compose -f docker-compose.test.yaml up -d --build --wait
 
       - name: Run integration tests
-        run: uv run pytest -m integration --cov --cov-report=
+        run: uv run pytest -m integration ${{ matrix.integration }} --cov=${{ matrix.source }} --cov-report=
 
       # - name: Stop services
       #   if: always()
@@ -75,11 +111,33 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: coverage-integration
+          name: coverage-integration-${{ matrix.project }}
           path: .coverage
           include-hidden-files: true
           retention-days: 1
 
   coverage-check:
-    needs: [unit-tests, integration-tests]
+    needs: [plan, unit-tests, integration-tests]
+    if: ${{ needs.plan.outputs.any == 'true' }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
     uses: ./.github/workflows/tests-coverage-check.yaml
+    with:
+      project: ${{ matrix.project }}
+      source: ${{ matrix.source }}
+
+  # Single required check: it passes when every selected project passed, or when no project was touched.
+  tests-passed:
+    needs: [plan, unit-tests, integration-tests, coverage-check]
+    if: ${{ always() && !github.event.repository.is_template }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fail if any test job failed or was cancelled
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "Job results: ${RESULTS}"
+          case " ${RESULTS} " in
+            *" failure "*|*" cancelled "*) exit 1 ;;
+          esac

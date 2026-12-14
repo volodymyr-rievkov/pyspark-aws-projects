@@ -76,6 +76,13 @@ Use uv exclusively for all Python actions in this project.
   existing one. Don't copy-paste it or create a duplicate. Import it from a single source of truth, and move it
   to a shared place (e.g. `tests/shared/`) if a second consumer needs it. Keep a separate copy only when
   sharing would make no sense.
+- **Smallest change that works.** Do what the task needs and no more. No new abstraction, config option, or
+  error handling for a case that can't happen. Introduce an abstraction only when a second real use exists.
+- **Check the repo and libraries before writing new code.** Before writing a helper or utility, look for it in the
+  repo, the stdlib and the dependencies already installed. Don't add a new dependency without saying so.
+- **One responsibility per function.** Split a function that needs "and" in its name or grows past ~40 lines.
+  Style limits that a tool can enforce (complexity, line length, unused imports) belong in the lint config,
+  not here.
 
 - Comments/docstrings: brief, ~3 lines max — orientation, not rationale. Never
   hardcode volatile specifics (table/schema names, PRD decision numbers,
@@ -97,6 +104,9 @@ Use uv exclusively for all Python actions in this project.
   the 100% unit gate is reachable. Real Spark, Postgres and LocalStack belong in integration tests.
 - **Datasets are not in git** (`data/`, gitignored; 64 KB hook limit). Reference answers for checks are in the owner's
   course notes (`CONTEXT.md`, outside this repo); copy the needed numbers into test constants.
+- **CI runs only touched projects.** `.github/projects.json` lists each project's dependency groups and `depends_on`;
+  `scripts/select_projects.py` derives its source/test paths from the name (integration tests are named
+  `tests/integration/<project>_*_test.py`) and builds the matrix. Add an entry when a project gets its first tests.
 - **CI:** `pytest -m unit` exits 5 until the first tests exist. For services, create `docker-compose.test.yaml` and
   enable the commented steps in `.github/workflows/python-tests.yaml`.
 - **Local PySpark on Windows** needs Java 17 and `winutils` + `HADOOP_HOME`.
