@@ -348,14 +348,19 @@ fails mypy or ruff, stop and report.
 def spark() -> Iterator[SparkSession]:
     session = create_spark_session(
         "tests",
-        master="local[2]",
-        config={"spark.ui.enabled": "false", "spark.python.use.daemon": "false"},
+        master="local[1]",
+        config={
+            "spark.ui.enabled": "false",
+            "spark.python.use.daemon": "false",
+            "spark.default.parallelism": "1",
+        },
     )
     yield session
     session.stop()
 ```
 
-`spark.python.use.daemon=false` is required. On Linux (CI) the daemon forks workers, and forked workers aren't
+`local[1]` with `spark.default.parallelism=1` halves the Python worker launches per job (each costs seconds on
+Windows), so full-report runs take about 30 s instead of 60 s. `spark.python.use.daemon=false` is required. On Linux (CI) the daemon forks workers, and forked workers aren't
 measured by coverage, so the integration coverage gate fails.
 
 ### 7.3 What each test file must cover
@@ -381,8 +386,9 @@ measured by coverage, so the integration coverage gate fails.
   `spark.sparkContext.parallelize([1, 2, 3]).map(add_one).collect()`. Define `add_one` in the test module, not as a
   lambda.
 - **student_rdd_analysis_spark_test**: write CSVs to `tmp_path` from `StudentFactory.build_line` with the `HEADER`
-  first line. Check `build_report` gives the hand-computed values, a blank-lines/CRLF file parses, a header-only file
-  gives an empty report, and a malformed row raises `pytest.raises(Exception, match="expected 7 fields")`. If Spark's
+  first line. Check `build_report` gives the hand-computed values, a blank-lines/CRLF file and a header-only file load
+  correctly (checked with single metrics such as `count_students`, not a full `build_report`, to save Spark jobs; the
+  empty full report is covered by the `FakeRDD` unit test), and a malformed row raises `pytest.raises(Exception, match="expected 7 fields")`. If Spark's
   wrapped message doesn't contain the text, stop and report.
 - **student_rdd_reference_data_test**: `pytest.mark.skipif` when `data/StudentData.csv` is missing (path from
   `Path(__file__).resolve().parents[2]`). Compares every report field with `tests/shared/constants.py`, using
