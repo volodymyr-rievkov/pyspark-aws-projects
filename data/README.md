@@ -7,3 +7,6 @@ WordData, Sample) and MovieLens-small (ratings, movies). A fetch script will go 
 For `student_rdd`: copy `StudentData.csv` from the course clone (`Code/02-Spark RDDs/StudentData.csv`) into `data/`.
 
 For `employee_df`: copy `OfficeDataProject.csv` from `Code/03-Spark DFs/` into `data/`.
+
+For `als_recommender`: copy `ratings.csv` and `movies.csv` from
+`Code/04-Collaborative filtering/Data Set/Colaborative Filtering Dataset/` into `data/`.

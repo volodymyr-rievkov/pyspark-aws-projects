@@ -5,7 +5,7 @@ Hands-on PySpark and AWS projects (RDD, DataFrames, ALS, streaming, ETL, CDC), i
 ## Layout
 Six course projects (see the PySpark & AWS Udemy course), one subpackage each under `src/pyspark_aws_projects/`:
 `student_rdd`, `employee_df`, `als_recommender`, `streaming`, `etl_postgres`, `cdc`. Each has a short `README.md`
-(goal, data, tasks). `student_rdd` and `employee_df` are implemented; the rest are **skeletons**.
+(goal, data, tasks). `student_rdd`, `employee_df` and `als_recommender` are implemented; the rest are **skeletons**.
 
 ## Setup
 ```
@@ -26,8 +26,11 @@ uv run pytest -m unit
 uv run pytest -m integration
 ```
 Integration tests start a local Spark, so they need Java 17+. The reference-data tests skip when
-`data/StudentData.csv` or `data/OfficeDataProject.csv` is missing. Writing files (`employee_df --output` and its
+`data/StudentData.csv`, `data/OfficeDataProject.csv` or the `als_recommender` files (`data/ratings.csv`,
+`data/movies.csv`) are missing. Writing files (`employee_df --output` and its
 writer tests) on Windows needs winutils + `HADOOP_HOME`; those tests skip without it.
+`als_recommender` needs the `ml` group (numpy, installed by default); its default run takes about 2 minutes and
+`--course-grid` 30+.
 
 CI runs unit and integration tests only for the projects a PR touches, installing only their dependency groups.
 A change to a shared file (`pyproject.toml`, `uv.lock`, workflows, `tests/shared`, ...) runs every project. When a

@@ -159,7 +159,7 @@ The spec and this plan are committed on the branch first, as a `docs(als-recomme
   Adding `--output out/recs` saves 3050 rows. Clean up `out/` and don't commit it. Don't run `--course-grid` (30+
   min); its wiring is unit-tested.
 - Out of scope: new features, model persistence, a shared CLI helper.
-- [ ] Done
+- [x] Done
 - [ ] Approved
 
 ### After the block
