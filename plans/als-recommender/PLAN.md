@@ -58,7 +58,7 @@ The spec and this plan are committed on the branch first, as a `docs(als-recomme
   lines (SPEC §2), checked by reading the files once by hand.
 - Out of scope: converters, wrappers, `RecommenderReport` logic.
 - [x] Done
-- [ ] Approved
+- [x] Approved
 
 ### Session 2: Converters
 - Goal: SPEC §5.5 (`rows.py`).
@@ -70,7 +70,7 @@ The spec and this plan are committed on the branch first, as a `docs(als-recomme
 - Acceptance criteria: 100% coverage of `rows.py`. Complexity ≤ 5 per function. No `SparkSession` needed.
 - Out of scope: DataFrame/MLlib wrappers.
 - [x] Done
-- [ ] Approved
+- [x] Approved
 
 ### Session 3: Loading, splitting and the tuning wrappers
 - Goal: SPEC §5.6 `load_ratings`, `load_movies`, `count_distinct`, `split_ratings`, `build_als`, `build_evaluator`,
@@ -88,7 +88,7 @@ The spec and this plan are committed on the branch first, as a `docs(als-recomme
   clean on `pyspark.ml` types without new `type: ignore`s. If it isn't, stop and report (SPEC §8.5).
 - Out of scope: scoring, recommendations, `run_pipeline`, real ALS fits.
 - [x] Done
-- [ ] Approved
+- [x] Approved
 
 ### Session 4: Scoring, recommendations and the writer
 - Goal: SPEC §5.6 `score`, `top_recommendations`, `with_titles`, `save_recommendations`.
@@ -101,7 +101,7 @@ The spec and this plan are committed on the branch first, as a `docs(als-recomme
 - Acceptance criteria: 100% coverage of `pipeline.py` so far. Each function ≤ 40 lines, complexity ≤ 5.
 - Out of scope: `run_pipeline`, real Spark.
 - [x] Done
-- [ ] Approved
+- [x] Approved
 
 ### Session 5: run_pipeline and the report
 - Goal: SPEC §5.6 `run_pipeline` and §5.7 `format_report`.
@@ -121,7 +121,7 @@ The spec and this plan are committed on the branch first, as a `docs(als-recomme
   The output matches SPEC §7.4 byte for byte.
 - Out of scope: CLI, real Spark.
 - [x] Done
-- [ ] Approved
+- [x] Approved
 
 ### Session 6: Integration tests against real Spark MLlib and the file system
 - Goal: prove the semantics on real Spark (SPEC §7.3: `als_recommender_pipeline_spark_test`,
@@ -141,7 +141,7 @@ The spec and this plan are committed on the branch first, as a `docs(als-recomme
   `pipeline` ≥ 95%. Report the wall time of each new file.
 - Out of scope: CLI. Any change to `src/`: if a test reveals a bug, stop and report.
 - [x] Done
-- [ ] Approved
+- [x] Approved
 
 ### Session 7: CLI entry point and docs
 - Goal: `python -m pyspark_aws_projects.als_recommender <ratings> <movies> [--output DIR] [--seed N] [--blocks N]
@@ -160,7 +160,7 @@ The spec and this plan are committed on the branch first, as a `docs(als-recomme
   min); its wiring is unit-tested.
 - Out of scope: new features, model persistence, a shared CLI helper.
 - [x] Done
-- [ ] Approved
+- [x] Approved
 
 ### After the block
 
