@@ -57,7 +57,7 @@ The spec and this plan are committed on the branch first, as a `docs(als-recomme
   by breaking one expected value, then restore it. `RATINGS_HEADER`/`MOVIES_HEADER` equal the real files' header
   lines (SPEC §2), checked by reading the files once by hand.
 - Out of scope: converters, wrappers, `RecommenderReport` logic.
-- [ ] Done
+- [x] Done
 - [ ] Approved
 
 ### Session 2: Converters

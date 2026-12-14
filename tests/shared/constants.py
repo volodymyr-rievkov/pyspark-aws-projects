@@ -1,3 +1,4 @@
+from pyspark_aws_projects.als_recommender.tuning import Tuning
 from pyspark_aws_projects.employee_df.models import EmployeeReport, SalaryRange
 from pyspark_aws_projects.student_rdd.models import StudentReport
 from tests.shared.factories.employee import EmployeeFactory
@@ -119,3 +120,6 @@ EMPLOYEE_REFERENCE_REPORT = EmployeeReport(
 EMPLOYEE_REFERENCE_BONUS_IDS = [
     1035, 1073, 1082, 1087, 1100, 1127, 1161, 1175, 1180, 1215, 1220, 1342, 1414, 1660, 1737, 1738, 1815,
 ]  # fmt: skip
+
+# Small grid for the Spark-backed tests: 1 block keeps each ALS fit fast (see specs/als-recommender/SPEC.md §3).
+TEST_TUNING = Tuning(ranks=(2, 3), reg_params=(0.1,), folds=2, blocks=1)

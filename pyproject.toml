@@ -22,13 +22,16 @@ dev = [
     "pytest-mock",
     "ruff",
 ]
+ml = [
+    "numpy>=2.5.5",
+]
 spark = [
     "psutil>=7.2.2",
     "pyspark>=4.3,<4.4",
 ]
 
 [tool.uv]
-default-groups = ["dev", "spark"]
+default-groups = ["dev", "spark", "ml"]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
