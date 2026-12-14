@@ -1,5 +1,6 @@
 import os
 import sys
+import uuid
 from collections.abc import Callable, Iterator, Mapping, Sequence
 from dataclasses import asdict
 from functools import partial
@@ -8,6 +9,7 @@ from typing import Any
 
 import psycopg
 import pytest
+from psycopg import sql
 from pyspark.sql import SparkSession
 
 from pyspark_aws_projects.als_recommender.models import RecommenderReport
@@ -16,6 +18,8 @@ from pyspark_aws_projects.als_recommender.schema import MOVIES_HEADER, RATINGS_H
 from pyspark_aws_projects.als_recommender.tuning import DEFAULT_SEED
 from pyspark_aws_projects.common.spark_session import create_spark_session
 from pyspark_aws_projects.employee_df.schema import HEADER
+from pyspark_aws_projects.etl_postgres.pipeline import SPARK_CONFIG as JDBC_SPARK_CONFIG
+from pyspark_aws_projects.etl_postgres.settings import PASSWORD_ENV, TABLE_ENV, PostgresSettings, load_settings
 from pyspark_aws_projects.streaming.stream import SPARK_CONFIG
 from tests.shared.constants import ALS_SAMPLE_MOVIES, ALS_SAMPLE_RATINGS, TEST_TUNING
 from tests.shared.factories.als import MovieFactory, RatingFactory
@@ -45,6 +49,7 @@ def spark() -> Iterator[SparkSession]:
         "tests",
         master="local[1]",
         config={
+            **JDBC_SPARK_CONFIG,
             "spark.ui.enabled": "false",
             "spark.python.use.daemon": "false",
             "spark.default.parallelism": "1",
@@ -52,6 +57,26 @@ def spark() -> Iterator[SparkSession]:
     )
     yield session
     session.stop()
+
+
+@pytest.fixture
+def pg_settings(postgres: psycopg.Connection[tuple[Any, ...]]) -> Iterator[PostgresSettings]:
+    """Settings for a fresh table etl.test_<8 hex chars>; the table is dropped afterwards."""
+    name = f"test_{uuid.uuid4().hex[:8]}"
+    yield load_settings({PASSWORD_ENV: COMPOSE_PASSWORD, TABLE_ENV: f"etl.{name}"})
+    postgres.execute(sql.SQL("DROP TABLE IF EXISTS {}").format(sql.Identifier("etl", name)))
+
+
+@pytest.fixture
+def text_file(tmp_path: Path) -> Callable[[bytes], Path]:
+    """Write bytes to tmp_path/"input.txt" and return the path."""
+
+    def write(content: bytes) -> Path:
+        path = tmp_path / "input.txt"
+        path.write_bytes(content)
+        return path
+
+    return write
 
 
 @pytest.fixture

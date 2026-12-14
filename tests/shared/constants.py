@@ -213,3 +213,22 @@ STREAMING_REFERENCE_COUNTS = [
 # Sample for etl_postgres (see specs/etl-postgres/SPEC.md, sample sets): 4 lines, 6 words, 4 distinct; top 3 summarized.
 ETL_SAMPLE_TEXT = b"the cat  the\r\nThe\tdog\n\ncat\n"
 ETL_SAMPLE_SUMMARY = WordSummaryFactory.build()
+
+# Answers for the real etl_postgres WordData.txt (see specs/etl-postgres/SPEC.md, reference answers).
+ETL_REFERENCE_SUMMARY = WordSummaryFactory.build(
+    lines_read=197,
+    total_words=2444,
+    distinct_words=361,
+    top=[
+        WordCountFactory.build(word="to", count=88),
+        WordCountFactory.build(word="a", count=76),
+        WordCountFactory.build(word="the", count=76),
+        WordCountFactory.build(word="was", count=44),
+        WordCountFactory.build(word="he", count=40),
+        WordCountFactory.build(word="is", count=40),
+        WordCountFactory.build(word="it", count=36),
+        WordCountFactory.build(word="The", count=32),
+        WordCountFactory.build(word="He", count=28),
+        WordCountFactory.build(word="and", count=28),
+    ],
+)

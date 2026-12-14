@@ -144,7 +144,7 @@ spec and this plan are committed first as a `docs(etl-postgres)` commit.
   yet) ≥ 95%. After the run, no `etl.test_*` tables remain (`\dt etl.*` in psql; paste it). Report the wall time of
   each new file. If any behavior differs from SPEC §2/§3/§6, stop and report.
 - Out of scope: CLI. Any change to `src/`: if a test reveals a bug, stop and report.
-- [ ] Done
+- [x] Done
 - [ ] Approved
 
 ### Session 7: CLI entry point
