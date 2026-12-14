@@ -111,7 +111,7 @@ as a `docs(streaming)` commit.
   are green and unchanged apart from that move. 100% unit coverage of `common/cli.py` and `streaming/__main__.py`.
   `main` and `_parse_args` each ≤ 40 lines, complexity ≤ 5.
 - Out of scope: subprocess tests, docs.
-- [ ] Done
+- [x] Done
 - [ ] Approved
 
 ### Session 6: CLI subprocess tests, docs and the manual check
