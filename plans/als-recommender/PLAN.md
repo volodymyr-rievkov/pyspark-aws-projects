@@ -87,7 +87,7 @@ The spec and this plan are committed on the branch first, as a `docs(als-recomme
   runtime and patched with `mocker.patch.object(pipeline, ...)`; model types only under `TYPE_CHECKING`. mypy is
   clean on `pyspark.ml` types without new `type: ignore`s. If it isn't, stop and report (SPEC §8.5).
 - Out of scope: scoring, recommendations, `run_pipeline`, real ALS fits.
-- [ ] Done
+- [x] Done
 - [ ] Approved
 
 ### Session 4: Scoring, recommendations and the writer

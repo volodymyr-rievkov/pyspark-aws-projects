@@ -5,8 +5,9 @@ from pathlib import Path
 import pytest
 from pyspark.sql import DataFrame, SparkSession
 
+from pyspark_aws_projects.als_recommender.pipeline import load_movies
 from pyspark_aws_projects.als_recommender.schema import RATINGS_SCHEMA
-from tests.shared.factories.als import RatingFactory
+from tests.shared.factories.als import MovieFactory, RatingFactory
 
 
 def _read_ratings(spark: SparkSession, path: Path) -> DataFrame:
@@ -36,3 +37,15 @@ def test_schema_raises_malformed_record_on_a_bad_number(
 
     with pytest.raises(Exception, match="MALFORMED_RECORD_IN_PARSING"):
         frame.collect()
+
+
+def test_load_movies_reads_quoted_titles_exactly(
+    spark: SparkSession, als_csvs: Callable[[Sequence[str], Sequence[str]], tuple[Path, Path]]
+) -> None:
+    titles = ["Movie 1", 'Movie "Six", Part 2']
+    movies = [MovieFactory.build(movie_id=i, title=title) for i, title in enumerate(titles, start=1)]
+    _, path = als_csvs([], [MovieFactory.build_line(**asdict(movie)) for movie in movies])
+
+    frame = load_movies(spark, str(path))
+
+    assert [row["title"] for row in frame.collect()] == titles
