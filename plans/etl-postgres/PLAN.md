@@ -102,7 +102,7 @@ spec and this plan are committed first as a `docs(etl-postgres)` commit.
   (`docker compose -f docker-compose.test.yaml stop`), run the settings↔Postgres test, paste the failure line (the
   start-it message, reported as failed, not skipped), start it again.
 - Out of scope: Spark code.
-- [ ] Done
+- [x] Done
 - [ ] Approved
 
 ### Session 4: Summary model, converter and report

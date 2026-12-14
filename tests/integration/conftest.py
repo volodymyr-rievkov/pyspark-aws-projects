@@ -4,7 +4,9 @@ from collections.abc import Callable, Iterator, Mapping, Sequence
 from dataclasses import asdict
 from functools import partial
 from pathlib import Path
+from typing import Any
 
+import psycopg
 import pytest
 from pyspark.sql import SparkSession
 
@@ -17,6 +19,24 @@ from pyspark_aws_projects.employee_df.schema import HEADER
 from pyspark_aws_projects.streaming.stream import SPARK_CONFIG
 from tests.shared.constants import ALS_SAMPLE_MOVIES, ALS_SAMPLE_RATINGS, TEST_TUNING
 from tests.shared.factories.als import MovieFactory, RatingFactory
+
+COMPOSE_PASSWORD = "etl"  # noqa: S105  (matches docker-compose.test.yaml)
+POSTGRES_CONNINFO = f"host=localhost port=5432 dbname=etl user=etl password={COMPOSE_PASSWORD}"
+
+
+@pytest.fixture(scope="session")
+def postgres() -> Iterator[psycopg.Connection[tuple[Any, ...]]]:
+    """An autocommit connection to the compose Postgres; fails (never skips) when it isn't running."""
+    try:
+        connection = psycopg.connect(POSTGRES_CONNINFO, autocommit=True, connect_timeout=5)
+    except psycopg.OperationalError:
+        pytest.fail(
+            "Postgres is not reachable at localhost:5432. Start it with: "
+            "docker compose -f docker-compose.test.yaml up -d --wait",
+            pytrace=False,
+        )
+    yield connection
+    connection.close()
 
 
 @pytest.fixture(scope="session")
