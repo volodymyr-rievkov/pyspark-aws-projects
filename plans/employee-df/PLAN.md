@@ -190,7 +190,7 @@ Branch: `feat/employee-df-analysis` (base `master`). Sessions run in order; each
   prints exactly the SPEC §5.7 example. Adding `--output out/seniors` saves 166 rows. Clean up the `out/` folder,
   and don't commit it.
 - Out of scope: new features, Spark SQL, a shared CLI helper.
-- [ ] Done
+- [x] Done
 - [ ] Approved
 
 ### After the block

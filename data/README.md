@@ -5,3 +5,5 @@ Sources: the course clone `course-master-big-data-with-pyspark-and-aws/Code/` (S
 WordData, Sample) and MovieLens-small (ratings, movies). A fetch script will go in `scripts/`.
 
 For `student_rdd`: copy `StudentData.csv` from the course clone (`Code/02-Spark RDDs/StudentData.csv`) into `data/`.
+
+For `employee_df`: copy `OfficeDataProject.csv` from `Code/03-Spark DFs/` into `data/`.
