@@ -1,6 +1,6 @@
 import os
 import sys
-from collections.abc import Callable, Iterator, Sequence
+from collections.abc import Callable, Iterator, Mapping, Sequence
 from dataclasses import asdict
 from functools import partial
 from pathlib import Path
@@ -99,3 +99,19 @@ def streaming_spark(spark: SparkSession) -> Iterator[SparkSession]:
     yield spark
     for key, old in previous.items():
         spark.conf.set(key, old)
+
+
+@pytest.fixture
+def text_folder(tmp_path: Path) -> Callable[[Mapping[str, bytes]], Path]:
+    """Write {relative name: bytes} under tmp_path/"in" (creating subfolders) and return that folder."""
+
+    def write(files: Mapping[str, bytes]) -> Path:
+        folder = tmp_path / "in"
+        folder.mkdir(exist_ok=True)
+        for name, content in files.items():
+            target = folder / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(content)
+        return folder
+
+    return write

@@ -97,7 +97,7 @@ as a `docs(streaming)` commit.
   and `stream` is ≥ 95%. Report the wall time of each new file. If any behavior differs from SPEC §3/§6 (the
   checkpoint run 2 result in particular), stop and report.
 - Out of scope: CLI. Any change to `src/`: if a test reveals a bug, stop and report.
-- [ ] Done
+- [x] Done
 - [ ] Approved
 
 ### Session 5: Shared positive_int and the CLI entry point

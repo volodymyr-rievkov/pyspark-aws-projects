@@ -184,3 +184,27 @@ STREAMING_SAMPLE_REPORT = WordCountReport(
         WordCountFactory.build(word="mic", count=1),
     ],
 )
+
+STREAMING_SAMPLE_FILES = {
+    "a.txt": b"Mic Apple\n  Mic\tmic\n\nApple.\r\n",
+    "b.txt": b"Bag Mic\n",
+    "_ignored.txt": b"Hidden\n",
+    ".hidden.txt": b"Hidden\n",
+    "sub/c.txt": b"Sub\n",
+}
+STREAMING_SAMPLE_COUNTS = [
+    WordCountFactory.build(word="Mic", count=3),
+    WordCountFactory.build(word="Apple", count=1),
+    WordCountFactory.build(word="Apple.", count=1),
+    WordCountFactory.build(word="Bag", count=1),
+    WordCountFactory.build(word="mic", count=1),
+]
+STREAMING_REFERENCE_COUNTS = [
+    WordCountFactory.build(word="Chair", count=15),
+    WordCountFactory.build(word="Apple", count=10),
+    WordCountFactory.build(word="Mic", count=10),
+    WordCountFactory.build(word="Bag", count=5),
+    WordCountFactory.build(word="Book", count=5),
+    WordCountFactory.build(word="Laptop", count=5),
+    WordCountFactory.build(word="Mobile", count=5),
+]
