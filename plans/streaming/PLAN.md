@@ -55,7 +55,7 @@ as a `docs(streaming)` commit.
   `spark.sql.shuffle.partitions` restored after the module (check it with a quick assertion while developing,
   don't commit that check).
 - Out of scope: `report.py`, the `stream.py` functions, CLI.
-- [ ] Done
+- [x] Done
 - [ ] Approved
 
 ### Session 2: Report
