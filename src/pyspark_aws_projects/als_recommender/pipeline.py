@@ -3,6 +3,7 @@ from typing import TYPE_CHECKING
 from pyspark.ml.evaluation import RegressionEvaluator
 from pyspark.ml.recommendation import ALS
 from pyspark.ml.tuning import CrossValidator, ParamGridBuilder
+from pyspark.sql import functions as sf
 
 from pyspark_aws_projects.als_recommender.models import GridResult
 from pyspark_aws_projects.als_recommender.rows import to_grid_results
@@ -12,13 +13,19 @@ from pyspark_aws_projects.als_recommender.schema import (
     PREDICTION,
     RATING,
     RATINGS_SCHEMA,
+    RECOMMENDATION_COLUMNS,
+    RECOMMENDATIONS,
+    TITLE,
     USER_ID,
 )
 from pyspark_aws_projects.als_recommender.tuning import TRAIN_FRACTION, Tuning
 
 if TYPE_CHECKING:
+    from pyspark.ml.recommendation import ALSModel
     from pyspark.ml.tuning import CrossValidatorModel
     from pyspark.sql import DataFrame, SparkSession
+
+_ITEM = "item"
 
 
 def load_ratings(spark: "SparkSession", path: str) -> "DataFrame":
@@ -78,3 +85,34 @@ def tune(train: "DataFrame", tuning: Tuning, seed: int) -> "CrossValidatorModel"
 def grid_results(cv_model: "CrossValidatorModel") -> list[GridResult]:
     """The average RMSE of every grid point, in grid order."""
     return to_grid_results(cv_model.getEstimatorParamMaps(), cv_model.avgMetrics)
+
+
+def score(model: "ALSModel", test: "DataFrame") -> tuple[int, float | None]:
+    """Count the test rows that got a prediction and their RMSE (None when there are none)."""
+    predictions = model.transform(test).cache()
+    count = predictions.count()
+    return count, (None if count == 0 else float(build_evaluator().evaluate(predictions)))
+
+
+def top_recommendations(model: "ALSModel", k: int) -> "DataFrame":
+    """The top k movies per user, one row each."""
+    return (
+        model.recommendForAllUsers(k)
+        .select(USER_ID, sf.explode(RECOMMENDATIONS).alias(_ITEM))
+        .select(USER_ID, sf.col(f"{_ITEM}.{MOVIE_ID}").alias(MOVIE_ID), sf.col(f"{_ITEM}.{RATING}").alias(RATING))
+    )
+
+
+def with_titles(recommendations: "DataFrame", movies: "DataFrame") -> "DataFrame":
+    """Add the movie title (null when unknown) and sort by user, rating desc, movie."""
+    return (
+        recommendations.join(movies.select(MOVIE_ID, TITLE), MOVIE_ID, "left")
+        .select(*RECOMMENDATION_COLUMNS)
+        .orderBy(sf.col(USER_ID).asc(), sf.col(RATING).desc(), sf.col(MOVIE_ID).asc())
+    )
+
+
+def save_recommendations(recommendations: "DataFrame", path: str) -> None:
+    """Write all recommendations as one CSV file, overwriting the directory."""
+    writer = recommendations.coalesce(1).write.mode("overwrite").option("header", True)  # noqa: FBT003
+    writer.option("escape", '"').csv(path)

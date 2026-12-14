@@ -100,7 +100,7 @@ The spec and this plan are committed on the branch first, as a `docs(als-recomme
   including `escape='"'`.
 - Acceptance criteria: 100% coverage of `pipeline.py` so far. Each function ≤ 40 lines, complexity ≤ 5.
 - Out of scope: `run_pipeline`, real Spark.
-- [ ] Done
+- [x] Done
 - [ ] Approved
 
 ### Session 5: run_pipeline and the report
