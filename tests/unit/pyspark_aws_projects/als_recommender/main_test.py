@@ -3,7 +3,6 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
-from pytest_mock import MockerFixture
 
 from pyspark_aws_projects.als_recommender import __main__ as cli
 from pyspark_aws_projects.als_recommender.report import format_report
@@ -15,30 +14,7 @@ from pyspark_aws_projects.als_recommender.tuning import (
 )
 from tests.shared.constants import ALS_SAMPLE_REPORT
 
-
-@pytest.fixture
-def csv_paths(tmp_path: Path) -> tuple[Path, Path]:
-    ratings = tmp_path / "ratings.csv"
-    movies = tmp_path / "movies.csv"
-    ratings.write_text("", encoding="utf-8")
-    movies.write_text("", encoding="utf-8")
-    return ratings, movies
-
-
-@pytest.fixture
-def spark_mocks(mocker: MockerFixture) -> SimpleNamespace:
-    return SimpleNamespace(
-        create=mocker.patch.object(cli, "create_spark_session"),
-        load_ratings=mocker.patch.object(cli, "load_ratings"),
-        load_movies=mocker.patch.object(cli, "load_movies"),
-        run=mocker.patch.object(cli, "run_pipeline"),
-        save=mocker.patch.object(cli, "save_recommendations"),
-    )
-
-
-@pytest.fixture(autouse=True)
-def pipeline_result(spark_mocks: SimpleNamespace) -> None:
-    spark_mocks.run.return_value = (ALS_SAMPLE_REPORT, spark_mocks.run)
+pytestmark = pytest.mark.usefixtures("spark_mocks")
 
 
 def test_main_prints_report_and_stops_spark(

@@ -16,34 +16,16 @@ from pyspark_aws_projects.als_recommender.pipeline import (
     with_titles,
 )
 from pyspark_aws_projects.als_recommender.schema import MOVIE_ID, RATING, RATINGS_SCHEMA, USER_ID
-from pyspark_aws_projects.als_recommender.tuning import NO_RATINGS, TOP_K, best_result
-from tests.shared.constants import ALS_SAMPLE_MOVIES, ALS_SAMPLE_RATINGS, TEST_TUNING
-from tests.shared.factories.als import MovieFactory, RatingFactory
+from pyspark_aws_projects.als_recommender.tuning import DEFAULT_SEED, NO_RATINGS, TOP_K, best_result
+from tests.shared.constants import TEST_TUNING
+from tests.shared.factories.als import RatingFactory
 
-SEED = 42
+SEED = DEFAULT_SEED
 CsvWriter = Callable[[Sequence[str], Sequence[str]], tuple[Path, Path]]
 
 
-@pytest.fixture(scope="module")
-def sample_run(spark: SparkSession, tmp_path_factory: pytest.TempPathFactory) -> RecommenderReport:
-    """One full run on the sample; every ALS fit costs seconds."""
-    folder = tmp_path_factory.mktemp("als_sample")
-    ratings, movies = folder / "ratings.csv", folder / "movies.csv"
-    ratings.write_text(
-        "userId,movieId,rating,timestamp\n"
-        + "".join(RatingFactory.build_line(**asdict(r)) + "\n" for r in ALS_SAMPLE_RATINGS),
-        encoding="utf-8",
-    )
-    movies.write_text(
-        "movieId,title,genres\n" + "".join(MovieFactory.build_line(**asdict(m)) + "\n" for m in ALS_SAMPLE_MOVIES),
-        encoding="utf-8",
-    )
-    report, _ = run_pipeline(load_ratings(spark, str(ratings)), load_movies(spark, str(movies)), TEST_TUNING, SEED)
-    return report
-
-
-def test_full_run_counts_match_the_sample(sample_run: RecommenderReport) -> None:
-    report = sample_run
+def test_full_run_counts_match_the_sample(als_sample_run: RecommenderReport) -> None:
+    report = als_sample_run
 
     assert (report.ratings, report.users, report.movies) == (38, 6, 7)
     assert (report.train_ratings, report.test_ratings, report.test_predictions) == (30, 8, 6)
@@ -51,8 +33,8 @@ def test_full_run_counts_match_the_sample(sample_run: RecommenderReport) -> None
     assert report.folds == TEST_TUNING.folds
 
 
-def test_full_run_grid_and_best_are_consistent(sample_run: RecommenderReport) -> None:
-    report = sample_run
+def test_full_run_grid_and_best_are_consistent(als_sample_run: RecommenderReport) -> None:
+    report = als_sample_run
 
     assert [(g.rank, g.reg_param) for g in report.grid] == [(2, 0.1), (3, 0.1)]
     assert all(0 < g.rmse < float("inf") for g in report.grid)
@@ -61,8 +43,8 @@ def test_full_run_grid_and_best_are_consistent(sample_run: RecommenderReport) ->
     assert 0 < report.test_rmse < float("inf")
 
 
-def test_full_run_recommendations_are_sorted_five_per_user(sample_run: RecommenderReport) -> None:
-    recs = sample_run.recommendations
+def test_full_run_recommendations_are_sorted_five_per_user(als_sample_run: RecommenderReport) -> None:
+    recs = als_sample_run.recommendations
 
     assert len(recs) == 30
     assert [r.user_id for r in recs] == [user for user in range(1, 7) for _ in range(TOP_K)]
