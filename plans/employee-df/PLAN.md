@@ -91,7 +91,7 @@ Branch: `feat/employee-df-analysis` (base `master`). Sessions run in order; each
 - Acceptance criteria: 100% coverage of `rows.py`. Each function's complexity ≤ 5. No `SparkSession` needed to run
   the tests.
 - Out of scope: DataFrame wrappers.
-- [ ] Done
+- [x] Done
 - [ ] Approved
 
 ### Session 4: Loading and the grouping wrappers (tasks 1–7)
