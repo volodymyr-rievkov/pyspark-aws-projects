@@ -128,7 +128,7 @@ spec and this plan are committed first as a `docs(etl-postgres)` commit.
 - Acceptance criteria: 100% unit coverage of `pipeline.py`. Types imported under `TYPE_CHECKING`. mypy strict clean
   with no new `type: ignore`. `JDBC_PACKAGE` is exactly `org.postgresql:postgresql:42.7.15`.
 - Out of scope: real Spark, CLI.
-- [ ] Done
+- [x] Done
 - [ ] Approved
 
 ### Session 6: Integration tests against real Spark and Postgres
