@@ -140,7 +140,7 @@ The spec and this plan are committed on the branch first, as a `docs(als-recomme
   `HADOOP_HOME` set, the writer test **runs and passes** on Windows. Integration coverage of `rows`, `tuning` and
   `pipeline` ≥ 95%. Report the wall time of each new file.
 - Out of scope: CLI. Any change to `src/`: if a test reveals a bug, stop and report.
-- [ ] Done
+- [x] Done
 - [ ] Approved
 
 ### Session 7: CLI entry point and docs

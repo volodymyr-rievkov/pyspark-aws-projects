@@ -1,6 +1,7 @@
 import os
 import sys
 from collections.abc import Callable, Iterator, Sequence
+from dataclasses import asdict
 from pathlib import Path
 
 import pytest
@@ -9,6 +10,8 @@ from pyspark.sql import SparkSession
 from pyspark_aws_projects.als_recommender.schema import MOVIES_HEADER, RATINGS_HEADER
 from pyspark_aws_projects.common.spark_session import create_spark_session
 from pyspark_aws_projects.employee_df.schema import HEADER
+from tests.shared.constants import ALS_SAMPLE_MOVIES, ALS_SAMPLE_RATINGS
+from tests.shared.factories.als import MovieFactory, RatingFactory
 
 
 @pytest.fixture(scope="session")
@@ -56,3 +59,14 @@ def als_csvs(tmp_path: Path) -> Callable[[Sequence[str], Sequence[str]], tuple[P
         return ratings, movies
 
     return write
+
+
+@pytest.fixture
+def als_sample(
+    als_csvs: Callable[[Sequence[str], Sequence[str]], tuple[Path, Path]],
+) -> tuple[Path, Path]:
+    """The SPEC integration sample written as CSVs: (ratings, movies) paths."""
+    return als_csvs(
+        [RatingFactory.build_line(**asdict(rating)) for rating in ALS_SAMPLE_RATINGS],
+        [MovieFactory.build_line(**asdict(movie)) for movie in ALS_SAMPLE_MOVIES],
+    )
