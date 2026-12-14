@@ -1,5 +1,8 @@
+from pyspark_aws_projects.als_recommender.models import RecommenderReport
+from pyspark_aws_projects.als_recommender.tuning import Tuning
 from pyspark_aws_projects.employee_df.models import EmployeeReport, SalaryRange
 from pyspark_aws_projects.student_rdd.models import StudentReport
+from tests.shared.factories.als import GridResultFactory, MovieFactory, RatingFactory, RecommendationFactory
 from tests.shared.factories.employee import EmployeeFactory
 
 # Answers for the real StudentData.csv (see specs/student-rdd/SPEC.md, reference answers).
@@ -119,3 +122,53 @@ EMPLOYEE_REFERENCE_REPORT = EmployeeReport(
 EMPLOYEE_REFERENCE_BONUS_IDS = [
     1035, 1073, 1082, 1087, 1100, 1127, 1161, 1175, 1180, 1215, 1220, 1342, 1414, 1660, 1737, 1738, 1815,
 ]  # fmt: skip
+
+# Small grid for the Spark-backed tests: 1 block keeps each ALS fit fast (see specs/als-recommender/SPEC.md §3).
+TEST_TUNING = Tuning(ranks=(2, 3), reg_params=(0.1,), folds=2, blocks=1)
+
+# Hand-made report for format_report (see specs/als-recommender/SPEC.md §7.4). User 11 is the fourth user: not shown.
+ALS_SAMPLE_REPORT = RecommenderReport(
+    ratings=38,
+    users=6,
+    movies=7,
+    seed=42,
+    train_ratings=30,
+    test_ratings=8,
+    folds=2,
+    grid=[GridResultFactory.build(rank=2, rmse=1.83064), GridResultFactory.build(rank=3, rmse=2.01449)],
+    best=GridResultFactory.build(rank=2, rmse=1.83064),
+    test_predictions=6,
+    test_rmse=2.76104,
+    recommendations=[
+        RecommendationFactory.build(user_id=1, movie_id=4, title="Movie 4", predicted_rating=4.587),
+        RecommendationFactory.build(user_id=1, movie_id=6, title='Movie "Six", Part 2', predicted_rating=2.426),
+        RecommendationFactory.build(user_id=2, movie_id=7, title=None, predicted_rating=3.0),
+        RecommendationFactory.build(user_id=10, movie_id=1, title="Movie 1", predicted_rating=5.554),
+        RecommendationFactory.build(user_id=11, movie_id=2, title="Movie 2", predicted_rating=0.5),
+    ],
+)
+
+# Integration sample (SPEC §7.4): users 1-6 rate movies 1-6; users 1 and 2 also rate movie 7, which has no title.
+ALS_SAMPLE_RATINGS = [
+    RatingFactory.build(user_id=user, movie_id=movie, rating=float((user * movie) % 5 + 1), timestamp=964982703)
+    for user in range(1, 7)
+    for movie in range(1, 7)
+] + [
+    RatingFactory.build(user_id=1, movie_id=7, rating=4.5, timestamp=964982703),
+    RatingFactory.build(user_id=2, movie_id=7, rating=2.5, timestamp=964982703),
+]
+ALS_SAMPLE_MOVIES = [
+    MovieFactory.build(movie_id=movie, title=f"Movie {movie}" if movie < 6 else 'Movie "Six", Part 2', genres="Drama")
+    for movie in range(1, 7)
+]
+
+# Reference answers for the real MovieLens-small files (SPEC §9; 10 blocks, seed 42).
+REFERENCE_TUNING = Tuning(ranks=(10,), reg_params=(0.1,), folds=2)
+ALS_REFERENCE_RATINGS = 100836
+ALS_REFERENCE_USERS = 610
+ALS_REFERENCE_MOVIES = 9724
+ALS_REFERENCE_TRAIN = 80578
+ALS_REFERENCE_TEST = 20258
+ALS_REFERENCE_TEST_PREDICTIONS = 19437
+ALS_REFERENCE_TEST_RMSE = 0.8735979861750386
+ALS_REFERENCE_RECOMMENDATIONS = 3050

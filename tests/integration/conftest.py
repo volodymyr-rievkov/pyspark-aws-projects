@@ -1,13 +1,21 @@
 import os
 import sys
 from collections.abc import Callable, Iterator, Sequence
+from dataclasses import asdict
+from functools import partial
 from pathlib import Path
 
 import pytest
 from pyspark.sql import SparkSession
 
+from pyspark_aws_projects.als_recommender.models import RecommenderReport
+from pyspark_aws_projects.als_recommender.pipeline import load_movies, load_ratings, run_pipeline
+from pyspark_aws_projects.als_recommender.schema import MOVIES_HEADER, RATINGS_HEADER
+from pyspark_aws_projects.als_recommender.tuning import DEFAULT_SEED
 from pyspark_aws_projects.common.spark_session import create_spark_session
 from pyspark_aws_projects.employee_df.schema import HEADER
+from tests.shared.constants import ALS_SAMPLE_MOVIES, ALS_SAMPLE_RATINGS, TEST_TUNING
+from tests.shared.factories.als import MovieFactory, RatingFactory
 
 
 @pytest.fixture(scope="session")
@@ -42,3 +50,40 @@ def local_writes() -> None:
     """Skip on Windows when HADOOP_HOME is unset: Spark can't write files there without winutils."""
     if sys.platform == "win32" and not os.environ.get("HADOOP_HOME"):
         pytest.skip("HADOOP_HOME is not set; Spark cannot write files on Windows without winutils")
+
+
+def _write_als_csvs(folder: Path, rating_lines: Sequence[str], movie_lines: Sequence[str]) -> tuple[Path, Path]:
+    ratings, movies = folder / "ratings.csv", folder / "movies.csv"
+    ratings.write_text("\n".join([RATINGS_HEADER, *rating_lines]) + "\n", encoding="utf-8")
+    movies.write_text("\n".join([MOVIES_HEADER, *movie_lines]) + "\n", encoding="utf-8")
+    return ratings, movies
+
+
+def _write_als_sample(folder: Path) -> tuple[Path, Path]:
+    return _write_als_csvs(
+        folder,
+        [RatingFactory.build_line(**asdict(rating)) for rating in ALS_SAMPLE_RATINGS],
+        [MovieFactory.build_line(**asdict(movie)) for movie in ALS_SAMPLE_MOVIES],
+    )
+
+
+@pytest.fixture
+def als_csvs(tmp_path: Path) -> Callable[[Sequence[str], Sequence[str]], tuple[Path, Path]]:
+    """Write RATINGS_HEADER + rating lines and MOVIES_HEADER + movie lines; return (ratings, movies) paths."""
+    return partial(_write_als_csvs, tmp_path)
+
+
+@pytest.fixture
+def als_sample(tmp_path: Path) -> tuple[Path, Path]:
+    """The SPEC integration sample written as CSVs: (ratings, movies) paths."""
+    return _write_als_sample(tmp_path)
+
+
+@pytest.fixture(scope="module")
+def als_sample_run(spark: SparkSession, tmp_path_factory: pytest.TempPathFactory) -> RecommenderReport:
+    """One full pipeline run on the sample, shared by a module; every ALS fit costs seconds."""
+    ratings, movies = _write_als_sample(tmp_path_factory.mktemp("als_sample"))
+    report, _ = run_pipeline(
+        load_ratings(spark, str(ratings)), load_movies(spark, str(movies)), TEST_TUNING, DEFAULT_SEED
+    )
+    return report
