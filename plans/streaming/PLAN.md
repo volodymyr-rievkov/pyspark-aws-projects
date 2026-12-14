@@ -67,7 +67,7 @@ as a `docs(streaming)` commit.
 - Acceptance criteria: 100% coverage of `report.py`, byte-for-byte match with SPEC §7.4. Complexity ≤ 5 per
   function. Uses `common.table.format_table`; no new table code.
 - Out of scope: streaming wrappers, CLI.
-- [ ] Done
+- [x] Done
 - [ ] Approved
 
 ### Session 3: Streaming wrappers (unit)
