@@ -69,7 +69,7 @@ The spec and this plan are committed on the branch first, as a `docs(als-recomme
   Build recommendation rows with `RecommendationFactory.build_row(...)`, including `title=None`.
 - Acceptance criteria: 100% coverage of `rows.py`. Complexity ≤ 5 per function. No `SparkSession` needed.
 - Out of scope: DataFrame/MLlib wrappers.
-- [ ] Done
+- [x] Done
 - [ ] Approved
 
 ### Session 3: Loading, splitting and the tuning wrappers
