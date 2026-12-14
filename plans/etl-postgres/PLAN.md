@@ -158,7 +158,7 @@ spec and this plan are committed first as a `docs(etl-postgres)` commit.
   complexity ≤ 5 (split a private helper if needed, e.g. for the two pre-Spark checks). Reuses
   `common.cli.positive_int`.
 - Out of scope: subprocess tests, docs.
-- [ ] Done
+- [x] Done
 - [ ] Approved
 
 ### Session 8: CLI subprocess tests, docs and the manual check
