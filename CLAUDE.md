@@ -97,6 +97,9 @@ Use uv exclusively for all Python actions in this project.
   the 100% unit gate is reachable. Real Spark, Postgres and LocalStack belong in integration tests.
 - **Datasets are not in git** (`data/`, gitignored; 64 KB hook limit). Reference answers for checks are in the owner's
   course notes (`CONTEXT.md`, outside this repo); copy the needed numbers into test constants.
+- **CI runs only touched projects.** `.github/projects.json` lists each project's dependency groups and `depends_on`;
+  `scripts/select_projects.py` derives its source/test paths from the name (integration tests are named
+  `tests/integration/<project>_*_test.py`) and builds the matrix. Add an entry when a project gets its first tests.
 - **CI:** `pytest -m unit` exits 5 until the first tests exist. For services, create `docker-compose.test.yaml` and
   enable the commented steps in `.github/workflows/python-tests.yaml`.
 - **Local PySpark on Windows** needs Java 17 and `winutils` + `HADOOP_HOME`.

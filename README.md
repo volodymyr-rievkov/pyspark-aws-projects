@@ -27,3 +27,7 @@ uv run pytest -m integration
 ```
 Integration tests start a local Spark, so they need Java 17+. The reference-data test skips when
 `data/StudentData.csv` is missing.
+
+CI runs unit and integration tests only for the projects a PR touches, installing only their dependency groups.
+A change to a shared file (`pyproject.toml`, `uv.lock`, workflows, `tests/shared`, ...) runs every project. When a
+project gets its first tests, add it to `.github/projects.json` (a unit test and the CI plan job fail if you forget).

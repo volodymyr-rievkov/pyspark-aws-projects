@@ -38,20 +38,20 @@ Branch: `feat/student-rdd-analysis` (base `master`). Sessions run in order; each
 - Files to touch: `pyproject.toml`, `uv.lock` (via `uv add`), `.github/workflows/python-tests.yaml`,
   `src/pyspark_aws_projects/common/__init__.py`, `src/pyspark_aws_projects/common/spark_session.py`,
   `tests/unit/pyspark_aws_projects/common/spark_session_test.py`, `tests/integration/conftest.py`,
-  `tests/integration/spark_session_local_spark_test.py`, remove `tests/integration/.gitkeep`.
+  `tests/integration/common_spark_session_local_spark_test.py`, remove `tests/integration/.gitkeep`.
 - Steps: (1) `uv add --group spark "pyspark>=4.3,<4.4"`. Add `default-groups`, `pythonpath` and coverage `patch`
   (SPEC §8.2). Add the setup-java step (SPEC §8.3). (2) TDD the unit tests for SPEC §5.1, then the module. (3) Write
   the integration fixture (SPEC §7.2) and smoke test (SPEC §7.3).
 - Tests to write first (red): `spark_session_test.py`: `use_current_python` overwrites the existing value;
   `create_spark_session` wires app name/master/each config pair and returns `getOrCreate()`; default master and no
-  config; sets `os.environ["PYSPARK_PYTHON"]`. `spark_session_local_spark_test.py`: `parallelize([1, 2, 3])
+  config; sets `os.environ["PYSPARK_PYTHON"]`. `common_spark_session_local_spark_test.py`: `parallelize([1, 2, 3])
   .map(add_one).collect() == [2, 3, 4]`.
 - Acceptance criteria: `uv run pytest -m unit --cov` shows 100% for `spark_session.py`.
   `uv run pytest -m integration --cov` passes on Windows even with the owner's global `PYSPARK_PYTHON` set to
   Python 3.12, and shows `spark_session.py` covered. `uv run mypy src tests` is clean (PySpark types resolve).
 - Out of scope: any `student_rdd` code.
 - [x] Done
-- [ ] Approved
+- [x] Approved
 
 ### Session 2: Student model and CSV parsing
 - Goal: parse CSV lines into `Student` with the SPEC §6 error contract.
@@ -65,7 +65,7 @@ Branch: `feat/student-rdd-analysis` (base `master`). Sessions run in order; each
   complexity ≤ 5 (ruff C90 passes). The exception message format matches SPEC §5.3 exactly.
 - Out of scope: `StudentReport`, aggregations, Spark.
 - [x] Done
-- [ ] Approved
+- [x] Approved
 
 ### Session 3: Pure aggregation functions
 - Goal: implement SPEC §5.4.
@@ -77,7 +77,7 @@ Branch: `feat/student-rdd-analysis` (base `master`). Sessions run in order; each
 - Acceptance criteria: 100% coverage of `aggregations.py`. The module doesn't import `pyspark`.
 - Out of scope: RDD wrappers.
 - [x] Done
-- [ ] Approved
+- [x] Approved
 
 ### Session 4: RDD wrappers with an in-memory fake
 - Goal: implement SPEC §5.5 except `build_report` and test it against `FakeRDD`.
@@ -93,7 +93,7 @@ Branch: `feat/student-rdd-analysis` (base `master`). Sessions run in order; each
   mypy is clean with the `cast("RDD[Student]", FakeRDD(...))` pattern.
 - Out of scope: `build_report`, `StudentReport`, real Spark.
 - [x] Done
-- [ ] Approved
+- [x] Approved
 
 ### Session 5: Report model, build_report and formatting
 - Goal: add `StudentReport`, `build_report` (SPEC §5.5) and `format_report` (SPEC §5.6).
@@ -108,7 +108,7 @@ Branch: `feat/student-rdd-analysis` (base `master`). Sessions run in order; each
 - Acceptance criteria: 100% unit coverage across `student_rdd`. Output format matches SPEC §5.6 byte for byte.
 - Out of scope: CLI, real Spark.
 - [x] Done
-- [ ] Approved
+- [x] Approved
 
 ### Session 6: Integration tests against real Spark
 - Goal: prove the wrappers on real Spark (SPEC §7.3, the two `student_rdd_*_spark/reference` files).
@@ -124,7 +124,7 @@ Branch: `feat/student-rdd-analysis` (base `master`). Sessions run in order; each
   `parsing`, `aggregations` and `analysis` is ≥ 95%, which confirms coverage sees the Spark workers.
 - Out of scope: CLI. Any change to `src/` (if a test reveals a bug, stop and report).
 - [x] Done
-- [ ] Approved
+- [x] Approved
 
 ### Session 7: CLI entry point and docs
 - Goal: `python -m pyspark_aws_projects.student_rdd <csv>` (SPEC §5.7) plus the doc updates (SPEC §10).
@@ -138,7 +138,7 @@ Branch: `feat/student-rdd-analysis` (base `master`). Sessions run in order; each
   prints exactly the SPEC §5.6 example.
 - Out of scope: new features, an output-file option.
 - [x] Done
-- [ ] Approved
+- [x] Approved
 
 ### After the block
 

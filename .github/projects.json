@@ -1,0 +1,16 @@
+{
+  "shared": [
+    ".github/",
+    "pyproject.toml",
+    "uv.lock",
+    "scripts/",
+    "tests/conftest.py",
+    "tests/shared/",
+    "tests/unit/mocks.py",
+    "tests/integration/conftest.py"
+  ],
+  "projects": {
+    "common": { "groups": ["spark"] },
+    "student_rdd": { "groups": ["spark"], "depends_on": ["common"] }
+  }
+}

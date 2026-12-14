@@ -275,7 +275,7 @@ tests/
 │           └── main_test.py                      tests for __main__.py
 └── integration/
     ├── conftest.py                               session-scoped `spark` fixture
-    ├── spark_session_local_spark_test.py         create_spark_session ↔ local Spark (worker launch smoke test)
+    ├── common_spark_session_local_spark_test.py         create_spark_session ↔ local Spark (worker launch smoke test)
     ├── student_rdd_analysis_spark_test.py        analysis ↔ Spark on factory-built CSVs in tmp_path
     ├── student_rdd_reference_data_test.py        analysis ↔ Spark on data/StudentData.csv (skips if absent)
     └── student_rdd_cli_subprocess_test.py        CLI ↔ Python subprocess
@@ -382,7 +382,7 @@ measured by coverage, so the integration coverage gate fails.
 - **spark_session_test**: `use_current_python` overwrites an existing value in a plain dict. `create_spark_session`
   passes app name, master and each config pair to the builder and returns `getOrCreate()`'s result, with default
   master and no config. It sets `os.environ["PYSPARK_PYTHON"]` (use `monkeypatch` to isolate the env).
-- **spark_session_local_spark_test**: the session-scoped fixture runs a real job,
+- **common_spark_session_local_spark_test**: the session-scoped fixture runs a real job,
   `spark.sparkContext.parallelize([1, 2, 3]).map(add_one).collect()`. Define `add_one` in the test module, not as a
   lambda.
 - **student_rdd_analysis_spark_test**: write CSVs to `tmp_path` from `StudentFactory.build_line` with the `HEADER`
