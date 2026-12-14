@@ -11,6 +11,7 @@
   ],
   "projects": {
     "common": { "groups": ["spark"] },
-    "student_rdd": { "groups": ["spark"], "depends_on": ["common"] }
+    "student_rdd": { "groups": ["spark"], "depends_on": ["common"] },
+    "employee_df": { "groups": ["spark"], "depends_on": ["common"] }
   }
 }
