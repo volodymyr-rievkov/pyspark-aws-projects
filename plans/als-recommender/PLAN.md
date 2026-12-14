@@ -120,7 +120,7 @@ The spec and this plan are committed on the branch first, as a `docs(als-recomme
 - Acceptance criteria: 100% unit coverage across `als_recommender` (excluding `__main__`, which doesn't exist yet).
   The output matches SPEC §7.4 byte for byte.
 - Out of scope: CLI, real Spark.
-- [ ] Done
+- [x] Done
 - [ ] Approved
 
 ### Session 6: Integration tests against real Spark MLlib and the file system

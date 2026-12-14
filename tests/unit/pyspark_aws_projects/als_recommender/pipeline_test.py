@@ -3,6 +3,7 @@ from typing import TYPE_CHECKING, cast
 from unittest.mock import MagicMock
 
 import numpy as np
+import pytest
 from pytest_mock import MockerFixture
 
 from pyspark_aws_projects.als_recommender import pipeline
@@ -13,6 +14,7 @@ from pyspark_aws_projects.als_recommender.pipeline import (
     grid_results,
     load_movies,
     load_ratings,
+    run_pipeline,
     save_recommendations,
     score,
     split_ratings,
@@ -31,9 +33,9 @@ from pyspark_aws_projects.als_recommender.schema import (
     TITLE,
     USER_ID,
 )
-from pyspark_aws_projects.als_recommender.tuning import TRAIN_FRACTION
+from pyspark_aws_projects.als_recommender.tuning import NO_RATINGS, TOP_K, TRAIN_FRACTION
 from tests.shared.constants import TEST_TUNING
-from tests.shared.factories.als import GridResultFactory
+from tests.shared.factories.als import GridResultFactory, RecommendationFactory
 
 if TYPE_CHECKING:
     from pyspark.ml.recommendation import ALSModel
@@ -219,3 +221,85 @@ def test_save_recommendations_writes_one_csv_with_header_and_escape(frame: Magic
     writer.mode.return_value.option.assert_called_once_with("header", True)
     writer.mode.return_value.option.return_value.option.assert_called_once_with("escape", '"')
     writer.mode.return_value.option.return_value.option.return_value.csv.assert_called_once_with("out/recs")
+
+
+def _patch_steps(mocker: MockerFixture, frame: MagicMock) -> SimpleNamespace:
+    """Patch every collaborator of run_pipeline and attach them to one parent to record the call order."""
+    steps = SimpleNamespace(
+        parent=mocker.Mock(name="parent"),
+        train=MagicMock(name="train"),
+        test=MagicMock(name="test"),
+        grid=[GridResultFactory.build(rank=2, rmse=0.9), GridResultFactory.build(rank=3, rmse=0.8)],
+        recommendations=[RecommendationFactory.build()],
+    )
+    steps.train.count.return_value = 30
+    steps.test.count.return_value = 8
+    frame.cache.return_value.count.return_value = 38
+    patches = {
+        "require_ratings": {},
+        "split_ratings": {"return_value": (steps.train, steps.test)},
+        "tune": {},
+        "grid_results": {"return_value": steps.grid},
+        "score": {"return_value": (6, 0.75)},
+        "top_recommendations": {},
+        "with_titles": {},
+        "count_distinct": {"side_effect": lambda _frame, column: {USER_ID: 6, MOVIE_ID: 7}[column]},
+        "to_recommendations": {"return_value": steps.recommendations},
+    }
+    for name, options in patches.items():
+        steps.parent.attach_mock(mocker.patch.object(pipeline, name, **options), name)
+    return steps
+
+
+def test_run_pipeline_requires_ratings_before_tuning_and_runs_the_steps_in_order(
+    mocker: MockerFixture, frame: MagicMock
+) -> None:
+    steps = _patch_steps(mocker, frame)
+    cached = frame.cache.return_value
+
+    run_pipeline(cast("DataFrame", frame), cast("DataFrame", MagicMock(name="movies")), TEST_TUNING, 7)
+
+    names = [call[0] for call in steps.parent.mock_calls if call[0] in {"require_ratings", "split_ratings", "tune"}]
+    assert names == ["require_ratings", "split_ratings", "tune"]
+    steps.parent.require_ratings.assert_called_once_with(38)
+    steps.parent.split_ratings.assert_called_once_with(cached, 7)
+    steps.parent.tune.assert_called_once_with(steps.train, TEST_TUNING, 7)
+
+
+def test_run_pipeline_fills_the_report_and_returns_the_cached_titled_frame(
+    mocker: MockerFixture, frame: MagicMock
+) -> None:
+    steps = _patch_steps(mocker, frame)
+    movies = MagicMock(name="movies")
+    cv_model = steps.parent.tune.return_value
+    titled = steps.parent.with_titles.return_value.cache.return_value
+
+    report, result = run_pipeline(cast("DataFrame", frame), cast("DataFrame", movies), TEST_TUNING, 7)
+
+    steps.parent.grid_results.assert_called_once_with(cv_model)
+    steps.parent.score.assert_called_once_with(cv_model.bestModel, steps.test)
+    steps.parent.top_recommendations.assert_called_once_with(cv_model.bestModel, TOP_K)
+    steps.parent.with_titles.assert_called_once_with(steps.parent.top_recommendations.return_value, movies)
+    steps.parent.to_recommendations.assert_called_once_with(titled.collect.return_value)
+    assert result is titled
+    assert report.ratings == 38
+    assert (report.users, report.movies) == (6, 7)
+    assert report.seed == 7
+    assert (report.train_ratings, report.test_ratings) == (30, 8)
+    assert report.folds == TEST_TUNING.folds
+    assert report.grid is steps.grid
+    assert report.best is steps.grid[1]
+    assert (report.test_predictions, report.test_rmse) == (6, 0.75)
+    assert report.recommendations is steps.recommendations
+    assert [call.args[1] for call in steps.parent.count_distinct.call_args_list] == [USER_ID, MOVIE_ID]
+    assert steps.parent.count_distinct.call_args_list[0].args[0] is frame.cache.return_value
+
+
+def test_run_pipeline_with_no_ratings_raises_and_never_tunes(mocker: MockerFixture, frame: MagicMock) -> None:
+    tune_mock = mocker.patch.object(pipeline, "tune")
+    frame.cache.return_value.count.return_value = 0
+
+    with pytest.raises(ValueError, match=NO_RATINGS):
+        run_pipeline(cast("DataFrame", frame), cast("DataFrame", MagicMock()), TEST_TUNING, 7)
+
+    tune_mock.assert_not_called()

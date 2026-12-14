@@ -1,6 +1,8 @@
+from pyspark_aws_projects.als_recommender.models import RecommenderReport
 from pyspark_aws_projects.als_recommender.tuning import Tuning
 from pyspark_aws_projects.employee_df.models import EmployeeReport, SalaryRange
 from pyspark_aws_projects.student_rdd.models import StudentReport
+from tests.shared.factories.als import GridResultFactory, RecommendationFactory
 from tests.shared.factories.employee import EmployeeFactory
 
 # Answers for the real StudentData.csv (see specs/student-rdd/SPEC.md, reference answers).
@@ -123,3 +125,25 @@ EMPLOYEE_REFERENCE_BONUS_IDS = [
 
 # Small grid for the Spark-backed tests: 1 block keeps each ALS fit fast (see specs/als-recommender/SPEC.md §3).
 TEST_TUNING = Tuning(ranks=(2, 3), reg_params=(0.1,), folds=2, blocks=1)
+
+# Hand-made report for format_report (see specs/als-recommender/SPEC.md §7.4). User 11 is the fourth user: not shown.
+ALS_SAMPLE_REPORT = RecommenderReport(
+    ratings=38,
+    users=6,
+    movies=7,
+    seed=42,
+    train_ratings=30,
+    test_ratings=8,
+    folds=2,
+    grid=[GridResultFactory.build(rank=2, rmse=1.83064), GridResultFactory.build(rank=3, rmse=2.01449)],
+    best=GridResultFactory.build(rank=2, rmse=1.83064),
+    test_predictions=6,
+    test_rmse=2.76104,
+    recommendations=[
+        RecommendationFactory.build(user_id=1, movie_id=4, title="Movie 4", predicted_rating=4.587),
+        RecommendationFactory.build(user_id=1, movie_id=6, title='Movie "Six", Part 2', predicted_rating=2.426),
+        RecommendationFactory.build(user_id=2, movie_id=7, title=None, predicted_rating=3.0),
+        RecommendationFactory.build(user_id=10, movie_id=1, title="Movie 1", predicted_rating=5.554),
+        RecommendationFactory.build(user_id=11, movie_id=2, title="Movie 2", predicted_rating=0.5),
+    ],
+)

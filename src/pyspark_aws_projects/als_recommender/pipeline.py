@@ -1,12 +1,12 @@
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 
 from pyspark.ml.evaluation import RegressionEvaluator
 from pyspark.ml.recommendation import ALS
 from pyspark.ml.tuning import CrossValidator, ParamGridBuilder
 from pyspark.sql import functions as sf
 
-from pyspark_aws_projects.als_recommender.models import GridResult
-from pyspark_aws_projects.als_recommender.rows import to_grid_results
+from pyspark_aws_projects.als_recommender.models import GridResult, RecommenderReport
+from pyspark_aws_projects.als_recommender.rows import to_grid_results, to_recommendations
 from pyspark_aws_projects.als_recommender.schema import (
     MOVIE_ID,
     MOVIES_SCHEMA,
@@ -18,7 +18,7 @@ from pyspark_aws_projects.als_recommender.schema import (
     TITLE,
     USER_ID,
 )
-from pyspark_aws_projects.als_recommender.tuning import TRAIN_FRACTION, Tuning
+from pyspark_aws_projects.als_recommender.tuning import TOP_K, TRAIN_FRACTION, Tuning, best_result, require_ratings
 
 if TYPE_CHECKING:
     from pyspark.ml.recommendation import ALSModel
@@ -116,3 +116,40 @@ def save_recommendations(recommendations: "DataFrame", path: str) -> None:
     """Write all recommendations as one CSV file, overwriting the directory."""
     writer = recommendations.coalesce(1).write.mode("overwrite").option("header", True)  # noqa: FBT003
     writer.option("escape", '"').csv(path)
+
+
+def _report(
+    ratings: "DataFrame", total: int, movies: "DataFrame", tuning: Tuning, seed: int
+) -> tuple[RecommenderReport, "DataFrame"]:
+    """Split, tune, score and recommend on cached ratings."""
+    train, test = split_ratings(ratings, seed)
+    cv_model = tune(train, tuning, seed)
+    grid = grid_results(cv_model)
+    model = cast("ALSModel", cv_model.bestModel)
+    test_predictions, test_rmse = score(model, test)
+    frame = with_titles(top_recommendations(model, TOP_K), movies).cache()
+    report = RecommenderReport(
+        ratings=total,
+        users=count_distinct(ratings, USER_ID),
+        movies=count_distinct(ratings, MOVIE_ID),
+        seed=seed,
+        train_ratings=train.count(),
+        test_ratings=test.count(),
+        folds=tuning.folds,
+        grid=grid,
+        best=best_result(grid),
+        test_predictions=test_predictions,
+        test_rmse=test_rmse,
+        recommendations=to_recommendations(frame.collect()),
+    )
+    return report, frame
+
+
+def run_pipeline(
+    ratings: "DataFrame", movies: "DataFrame", tuning: Tuning, seed: int
+) -> tuple[RecommenderReport, "DataFrame"]:
+    """Train, evaluate and recommend; also returns the titled recommendations frame for saving."""
+    ratings = ratings.cache()
+    total = ratings.count()
+    require_ratings(total)
+    return _report(ratings, total, movies, tuning, seed)
