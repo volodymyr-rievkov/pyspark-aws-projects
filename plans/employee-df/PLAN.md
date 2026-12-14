@@ -58,20 +58,25 @@ Branch: `feat/employee-df-analysis` (base `master`). Sessions run in order; each
 - [ ] Approved
 
 ### Session 2: Schema, models, rules and the employee factory
-- Goal: the pure foundation: SPEC §5.2 (`schema.py`), §5.3 (`Employee`, `SalaryRange` only), §5.4 (`rules.py`),
-  the factory (SPEC §7.2) and the CI registration (SPEC §8.2).
+- Goal: the pure foundation: SPEC §5.2 (`schema.py`), §5.3 (`Employee`, `SalaryRange` only), §5.4 (`rules.py`)
+  the factory (SPEC §7.2) and the CI registration (SPEC §8.2), which needs a first integration test.
 - Files to touch: `src/pyspark_aws_projects/employee_df/schema.py`, `src/pyspark_aws_projects/employee_df/models.py`,
   `src/pyspark_aws_projects/employee_df/rules.py`, `tests/shared/factories/employee.py`,
   `tests/unit/pyspark_aws_projects/employee_df/rules_test.py` (delete the `.gitkeep` in that dir),
-  `.github/projects.json`.
+  `.github/projects.json`, `tests/integration/employee_df_schema_spark_test.py`.
 - Tests to write first (red): `rules_test`: `raised_salary` at ages 44/45/46 → unchanged/unchanged/+`RAISE_AMOUNT`
   (parametrized). `age=None` → salary unchanged. `salary=None` → `None`. Ages and salaries come from
   `EmployeeFactory.build(...)` fields where natural.
-- Acceptance criteria: 100% unit coverage of `rules.py`, `schema.py` and `models.py`. `rules.py` doesn't import
-  `pyspark`. `HEADER` equals the real file's header line (SPEC §2). `select_projects_test` passes (the
-  `employee_df` entry exists with `depends_on: ["common"]`).
+- Acceptance criteria: 100% unit coverage of `rules.py` and `models.py`. `rules.py` doesn't import `pyspark`.
+  `HEADER` equals the real file's header line (SPEC §2), checked by reading. `schema.py` has no test of its own
+  (SPEC §7.1); its unit coverage is reached in Session 4. `select_projects_test` passes (the `employee_df` entry
+  exists with `depends_on: ["common"]`). Integration test `employee_df_schema_spark_test` (schema × Spark CSV
+  reader): a temp CSV made of `HEADER` plus `EmployeeFactory.build_line(...)` lines, read with
+  `spark.read.schema(EMPLOYEE_SCHEMA)`, `header=True`, `mode=FAILFAST`, gives the factory's field values per row
+  (`row.asDict()`), including a `None` field. It exercises existing code, so prove it can fail by breaking one
+  expected value, then restore it.
 - Out of scope: `EmployeeReport`, converters, Spark.
-- [ ] Done
+- [x] Done
 - [ ] Approved
 
 ### Session 3: Row converters
@@ -101,7 +106,7 @@ Branch: `feat/employee-df-analysis` (base `master`). Sessions run in order; each
   constants. `department_names` asserts `select(DEPARTMENT)`, `dropDuplicates([DEPARTMENT])` and
   `orderBy(DEPARTMENT)`. `salary_ranges_by_department` asserts `groupBy(DEPARTMENT)`, and that `sf.min`/`sf.max`
   got `SALARY` and were aliased to `MIN_SALARY`/`MAX_SALARY` (with the `functions` fixture).
-- Acceptance criteria: 100% coverage of the functions added. Only `sf`, never `F`. No `first()`/`take()`/`show()`.
+- Acceptance criteria: 100% coverage of the functions added and of `schema.py`. Only `sf`, never `F`. No `first()`/`take()`/`show()`.
   mypy is clean with the `MagicMock` → `cast("DataFrame", ...)` pattern. If that cast pattern fails mypy or ruff,
   stop and report.
 - Out of scope: tasks 8–10, `build_report`, real Spark.

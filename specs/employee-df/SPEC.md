@@ -424,6 +424,7 @@ tests/
 └── integration/
     ├── conftest.py                                + `employee_csv` and `local_writes` fixtures
     ├── common_table_student_rdd_report_test.py    format_table ↔ student_rdd report
+    ├── employee_df_schema_spark_test.py           EMPLOYEE_SCHEMA ↔ Spark CSV reader
     ├── employee_df_analysis_spark_test.py         analysis ↔ Spark on factory-built CSVs
     ├── employee_df_reference_data_test.py         analysis ↔ Spark on data/OfficeDataProject.csv (skips if absent)
     ├── employee_df_writer_filesystem_test.py      save_seniors ↔ local file system
@@ -525,6 +526,8 @@ def local_writes() -> None:
   `sys.argv` default.
 - **common_table_student_rdd_report_test**: `format_report(STUDENT_REFERENCE_REPORT)` equals the exact example in
   `specs/student-rdd/SPEC.md` §5.6 (copy the string in).
+- **employee_df_schema_spark_test**: a CSV of `HEADER` plus `build_line` rows (one with a `None` field), read with
+  `EMPLOYEE_SCHEMA`, `header=True`, `mode=FAILFAST`, gives each employee's field values via `row.asDict()`.
 - **employee_df_analysis_spark_test** (one session-scoped Spark, few jobs):
   - **Full report:** write `EMPLOYEE_SAMPLE` (§7.4) to a CSV with `build_line`, in the listed order.
     `build_report` on it must equal `EMPLOYEE_SAMPLE_REPORT`, compared with `==` (the average is exactly 1500.0).
@@ -627,7 +630,9 @@ Total salary: 34000 -> 35500
 
 1. No new dependencies. PySpark 4.3 is already in the `spark` group.
 2. `.github/projects.json`: add `"employee_df": { "groups": ["spark"], "depends_on": ["common"] }` in the first
-   session that adds `employee_df` tests (`select_projects_test` enforces it).
+   session that adds `employee_df` tests. `select_projects_test` requires a listed project to have both unit and
+   integration test files, and an unlisted project to have none, so that session also adds the first integration
+   test (`employee_df_schema_spark_test`, §7.3).
 3. No settings class and no env vars read by the code, so no `.env.example`. `HADOOP_HOME` is an OS-level
    prerequisite, not a setting.
 4. **Windows file writes:** Spark needs `winutils.exe` + `hadoop.dll` and `HADOOP_HOME`. On the owner's machine
