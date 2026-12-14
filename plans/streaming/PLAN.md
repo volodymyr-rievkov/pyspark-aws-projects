@@ -82,7 +82,7 @@ as a `docs(streaming)` commit.
 - Acceptance criteria: 100% unit coverage of `stream.py`. Types imported under `TYPE_CHECKING`. mypy strict is clean
   on the `pyspark.sql.streaming` types with no new `type: ignore`. If it isn't, stop and report.
 - Out of scope: real Spark, CLI.
-- [ ] Done
+- [x] Done
 - [ ] Approved
 
 ### Session 4: Integration tests against real Structured Streaming
