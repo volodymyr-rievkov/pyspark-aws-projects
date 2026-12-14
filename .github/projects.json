@@ -7,7 +7,10 @@
     "tests/conftest.py",
     "tests/shared/",
     "tests/unit/mocks.py",
-    "tests/integration/conftest.py"
+    "tests/integration/conftest.py",
+    "docker-compose.test.yaml",
+    "docker/",
+    ".env.example"
   ],
   "projects": {
     "common": { "groups": ["spark"] },

@@ -84,7 +84,7 @@ spec and this plan are committed first as a `docs(etl-postgres)` commit.
   file parses: `uv run python -c "import yaml; yaml.safe_load(open('.github/workflows/python-tests.yaml'))"`. `uv sync` installs psycopg.
 - Commit: `ci(etl-postgres): ...`.
 - Out of scope: Python code in `src/`.
-- [ ] Done
+- [x] Done
 - [ ] Approved
 
 ### Session 3: Settings, `.env.example`, project registration

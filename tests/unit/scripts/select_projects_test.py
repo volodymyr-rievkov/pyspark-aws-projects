@@ -86,6 +86,7 @@ def test_select_projects_derives_matrix_fields_from_the_project_name() -> None:
         "project": "alpha",
         "group_flags": "--group spark",
         "java": True,
+        "postgres": False,
         "source": f"{SRC}/alpha",
         "unit": f"{UNIT}/alpha",
         "integration": "tests/integration/alpha_*_test.py",
@@ -186,3 +187,12 @@ def test_config_dependencies_refer_to_listed_projects() -> None:
 
     for name, entry in config["projects"].items():
         assert set(entry.get("depends_on", [])) <= listed, name
+
+
+def test_select_projects_flags_projects_that_need_postgres() -> None:
+    config = {"shared": [], "projects": {"db": {"groups": ["spark", "postgres"]}}}
+
+    (entry,) = sp.select_projects(config, [f"{SRC}/db/x.py"])["include"]
+
+    assert entry["postgres"] is True
+    assert entry["group_flags"] == "--group spark --group postgres"

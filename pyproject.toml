@@ -25,13 +25,16 @@ dev = [
 ml = [
     "numpy>=2.5.5",
 ]
+postgres = [
+    "psycopg[binary]>=3.3",
+]
 spark = [
     "psutil>=7.2.2",
     "pyspark>=4.3,<4.4",
 ]
 
 [tool.uv]
-default-groups = ["dev", "spark", "ml"]
+default-groups = ["dev", "spark", "ml", "postgres"]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
