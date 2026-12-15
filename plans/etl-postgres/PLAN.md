@@ -66,7 +66,7 @@ spec and this plan are committed first as a `docs(etl-postgres)` commit.
 - Out of scope: any etl_postgres code. Any behavior change.
 - Commit: `refactor(common): ...`.
 - [x] Done
-- [ ] Approved
+- [x] Approved
 
 ### Session 2: Postgres service and the CI matrix flag
 - Goal: SPEC §8.1 (dependency group only), §8.2, §8.3 (except the `projects.json` entry for etl_postgres, which
@@ -85,7 +85,7 @@ spec and this plan are committed first as a `docs(etl-postgres)` commit.
 - Commit: `ci(etl-postgres): ...`.
 - Out of scope: Python code in `src/`.
 - [x] Done
-- [ ] Approved
+- [x] Approved
 
 ### Session 3: Settings, `.env.example`, project registration
 - Goal: SPEC §5.2, the `PostgresSettingsFactory` (§7.2), the `etl_postgres` entry in `.github/projects.json`
@@ -103,7 +103,7 @@ spec and this plan are committed first as a `docs(etl-postgres)` commit.
   start-it message, reported as failed, not skipped), start it again.
 - Out of scope: Spark code.
 - [x] Done
-- [ ] Approved
+- [x] Approved
 
 ### Session 4: Summary model, converter and report
 - Goal: SPEC §5.3 `models.py`, §5.4 `summary.py`, §5.6 `report.py`, `WordSummaryFactory` (§7.2), and the
@@ -117,7 +117,7 @@ spec and this plan are committed first as a `docs(etl-postgres)` commit.
   `common.words.to_word_counts` and `common.table.format_table`; no new sort or table code. Complexity ≤ 5.
 - Out of scope: Spark wrappers, CLI.
 - [x] Done
-- [ ] Approved
+- [x] Approved
 
 ### Session 5: Spark wrappers (unit)
 - Goal: SPEC §5.5 `pipeline.py`: constants, `read_lines`, `summarize`, `save_counts`.
@@ -129,7 +129,7 @@ spec and this plan are committed first as a `docs(etl-postgres)` commit.
   with no new `type: ignore`. `JDBC_PACKAGE` is exactly `org.postgresql:postgresql:42.7.15`.
 - Out of scope: real Spark, CLI.
 - [x] Done
-- [ ] Approved
+- [x] Approved
 
 ### Session 6: Integration tests against real Spark and Postgres
 - Goal: SPEC §7.3 `etl_postgres_pipeline_spark_test`, `etl_postgres_load_postgres_test`,
@@ -145,7 +145,7 @@ spec and this plan are committed first as a `docs(etl-postgres)` commit.
   each new file. If any behavior differs from SPEC §2/§3/§6, stop and report.
 - Out of scope: CLI. Any change to `src/`: if a test reveals a bug, stop and report.
 - [x] Done
-- [ ] Approved
+- [x] Approved
 
 ### Session 7: CLI entry point
 - Goal: SPEC §5.7 `__main__.py`.
@@ -159,7 +159,7 @@ spec and this plan are committed first as a `docs(etl-postgres)` commit.
   `common.cli.positive_int`.
 - Out of scope: subprocess tests, docs.
 - [x] Done
-- [ ] Approved
+- [x] Approved
 
 ### Session 8: CLI subprocess tests, docs and the manual check
 - Goal: SPEC §7.3 `etl_postgres_cli_subprocess_test` and the SPEC §10 doc updates.
@@ -179,7 +179,7 @@ spec and this plan are committed first as a `docs(etl-postgres)` commit.
   Don't commit `.env`.
 - Out of scope: new features, friendlier JDBC errors, RDS.
 - [x] Done
-- [ ] Approved
+- [x] Approved
 
 ### After the block
 

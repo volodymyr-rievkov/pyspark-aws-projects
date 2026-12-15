@@ -1,5 +1,4 @@
 import os
-import re
 import subprocess
 import sys
 from collections.abc import Callable, Mapping
@@ -21,10 +20,10 @@ from pyspark_aws_projects.etl_postgres.settings import (
 from tests.shared.constants import ETL_SAMPLE_TEXT
 from tests.shared.factories.etl_postgres import WordSummaryFactory
 from tests.shared.factories.words import WordCountFactory
+from tests.shared.subprocess_output import clean_stdout
 
 MODULE = "pyspark_aws_projects.etl_postgres"
 TIMEOUT_SECONDS = 300
-TASKKILL_NOISE = re.compile(r"^SUCCESS: .*\n", re.MULTILINE)  # Windows: PySpark's shutdown prints it to stdout
 SAMPLE_TOP = [
     WordCountFactory.build(word="cat", count=2),
     WordCountFactory.build(word="the", count=2),
@@ -33,10 +32,6 @@ SAMPLE_TOP = [
 ]
 SAMPLE_ROWS = 4
 APPENDED_ROWS = 8
-
-
-def _clean(stdout: str) -> str:
-    return TASKKILL_NOISE.sub("", stdout)
 
 
 def _env(settings: PostgresSettings) -> dict[str, str]:
@@ -72,7 +67,7 @@ def test_cli_overwrites_then_appends_and_prints_the_report(
     first = _run_cli(env, str(path))
 
     assert first.returncode == 0, first.stderr
-    assert _clean(first.stdout) == format_report(
+    assert clean_stdout(first.stdout) == format_report(
         WordSummaryFactory.build(top=SAMPLE_TOP), pg_settings.table, "overwrite"
     )
     assert "Traceback" not in first.stderr
@@ -81,7 +76,7 @@ def test_cli_overwrites_then_appends_and_prints_the_report(
     second = _run_cli(env, str(path), "--mode", "append", "--top", "1")
 
     assert second.returncode == 0, second.stderr
-    assert _clean(second.stdout) == format_report(
+    assert clean_stdout(second.stdout) == format_report(
         WordSummaryFactory.build(top=SAMPLE_TOP[:1]), pg_settings.table, "append"
     )
     assert _row_count(postgres, pg_settings) == APPENDED_ROWS
