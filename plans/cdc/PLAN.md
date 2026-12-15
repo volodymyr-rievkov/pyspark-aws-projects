@@ -53,7 +53,7 @@ The spec and this plan are committed first as a `docs(cdc)` commit.
   services healthy and `curl -fs http://localhost:5000/moto-api/` works; `uv run python -c "import boto3,
   mypy_boto3_s3"` works.
 - Out of scope: any `cdc` source code, `.env.example` (Session 2).
-- [ ] Done
+- [x] Done
 - [ ] Approved
 
 ### Session 2: Models, settings, `.env.example` and the shared env-example reader
