@@ -7,6 +7,9 @@ __pycache__/
 .claude/.headroom_wrap_marker.json
 .mcp.json
 .coverage
+.coverage.*
+coverage.xml
+htmlcov/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/

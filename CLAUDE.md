@@ -11,6 +11,9 @@
 - **Cover every branch and edge case** of the change (empty, boundary, error and "other kind" inputs), not only
   the happy path. Coverage thresholds in CI are a floor, not the goal.
 - In the final report, state which tests were added or changed, and that they were seen failing first.
+- **While iterating, rerun only the affected tests:** the `*_test.py` files for the modules you touched (or
+  tokensave's affected-tests tool). The full `-m unit` / `-m integration` runs stay mandatory before a commit
+  or PR (see Quality gates).
 
 # Test conventions:
 - **Unit tests mirror the project structure.** `tests/unit/` has the same layout as the source tree: the tests
@@ -26,6 +29,10 @@
   `tests/unit/mocks.py` and are unit-only; integration tests use the real services. `tests/shared/` holds only
   what both use: factories and constants.
 - **Fixtures live in the nearest `conftest.py`;** `*_test.py` files hold only tests.
+- **Keep tests fast.** Unit tests do no real I/O: no network, no `sleep`, no real clock. Use the narrowest
+  fixture scope that works, but share expensive integration setup at module/session scope. Use
+  `pytest.mark.parametrize` instead of copy-pasted tests. Check with `uv run pytest --durations=10` and flag
+  any unit test slower than ~100 ms.
 
 # Quality gates (every PR)
 
@@ -54,6 +61,16 @@ opened and on GitHub (CI) after.
 - **Specs** live in `specs/<feature-name>/SPEC.md`.
 - `<feature-name>` is a short kebab-case name, the same for a feature's plan and spec.
 - Don't put plans or specs elsewhere (no loose `plan.md`/`spec.md`).
+- **Discuss before writing a spec or plan.** First list the open architectural and crucial questions, discuss
+  them and wait for my approval. Only then write the spec/plan.
+- **A spec or plan is detailed and thorough** (exact file paths, signatures, data models, error contracts,
+  tests per session): an executor with no chat context must make zero design decisions.
+- **Before executing a plan, ask and wait for answers:** (a) orchestrator (one `plan-implementer` per
+  session) or direct implementation in this session; (b) which sessions, or how many, per orchestrator or
+  direct run (an orchestrator runs at most 3); (c) stop for approval after each session, or once at the end.
+  See `docs/AI_WORKFLOW.md`.
+- **Commit attribution goes to the implementer.** The `Co-Authored-By` line names the model that wrote the
+  change (e.g. the `plan-implementer` subagent), not the orchestrator that delegated it.
 
 # Python Environment & Package Management with uv
 
