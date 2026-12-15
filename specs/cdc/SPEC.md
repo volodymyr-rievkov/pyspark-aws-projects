@@ -349,7 +349,8 @@ def object_exists(s3, bucket: str, key: str) -> bool
 def upload_text(s3, bucket: str, key: str, text: str) -> None     # put_object(Body=text.encode())
 def download_file(s3, bucket: str, key: str, target: Path) -> None # mkdir parents; s3.download_file
 def list_snapshots(s3, bucket: str) -> list[str]
-    # paginator list_objects_v2(Prefix=SNAPSHOT_PREFIX, Delimiter="/"): all CommonPrefixes' Prefix values
+    # paginator list_objects_v2(Prefix=SNAPSHOT_PREFIX, Delimiter="/"): all CommonPrefixes' Prefix values;
+    # ClientError with code NoSuchBucket -> [] (first run, final bucket not created yet); other errors re-raise
 def download_snapshot(s3, bucket: str, prefix: str, folder: Path) -> None
     # every object under prefix -> folder / PurePosixPath(key).name
 def upload_snapshot(s3, folder: Path, bucket: str, prefix: str) -> None
@@ -371,7 +372,8 @@ def run_job(spark: "SparkSession", s3: "S3Client", final_bucket: str, bucket: st
 ```
 
 Split into private helpers so each stays ≤ ~40 lines and complexity ≤ 5:
-`_full_load(spark, input_path) -> tuple[DataFrame, None, None]` and
+`_full_load(spark, input_path, source) -> tuple[DataFrame, None, None]` (`source` names the file in the id-check
+error) and
 `_apply_file(spark, s3, final_bucket, prefixes, input_path, source, workdir) -> tuple[DataFrame, OpCounts, int]`
 (raises the no-snapshot error, downloads the latest snapshot to `workdir/"current"`, validates ids and ops, returns
 `apply_changes(...)`, `to_op_counts(...)`, `current.count()`). The id check runs on the input frame (load or changes)
@@ -506,8 +508,8 @@ def buckets(s3) -> CdcSettings
 
 **Unit `cdc/conftest.py`:** `functions` (`mocker.patch.object(merge, "sf")`), `window`
 (`mocker.patch.object(merge, "Window")`), `s3_mock` (`mocker.MagicMock(name="s3")`), `cli_mocks` (patches in
-`__main__`: `boto3`, `create_spark_session`, `object_exists` returning `True`, `run_job` returning `CDC_SAMPLE_RUN`;
-`read_dump` stays real).
+`__main__`: `boto3`, `create_spark_session`, `object_exists` returning `True`, `run_job` returning `CDC_SAMPLE_RUN`,
+`ensure_bucket`, `upload_text` (so tests assert the exact bodies and keys); `read_dump` stays real).
 
 ### 7.3 Sample data (constants; literals are what's tested)
 
@@ -589,7 +591,7 @@ D,10,Jack Hicks,Houston
 - **storage_test (unit, `s3_mock`):** `ensure_bucket` existing / missing for each NOT_FOUND code / other error
   re-raised (real `botocore.exceptions.ClientError` objects); `object_exists` true/false/re-raise; `upload_text`
   encodes UTF-8; `download_file` creates the parent folder (`tmp_path`); `list_snapshots` over two pages and a page
-  without `CommonPrefixes`; `download_snapshot` names; `upload_snapshot` uploads only `part-*.csv`, sorted.
+  without `CommonPrefixes`, `NoSuchBucket` → `[]`, other error re-raised; `download_snapshot` names; `upload_snapshot` uploads only `part-*.csv`, sorted.
 - **job_test (unit):** patch `storage`/`merge` functions in `job`; full load path (no snapshot download, previous
   `None`), change path (latest snapshot downloaded to `workdir/"current"`, `apply_changes(current, changes)`),
   no snapshot → `ValueError` before any write, missing ids → `ValueError` and nothing written/uploaded, write happens
@@ -616,7 +618,7 @@ D,10,Jack Hicks,Houston
   same folder → `AnalysisException` with `PATH_ALREADY_EXISTS`. `read_snapshot` round-trips the written folder.
 - **cdc_storage_s3_test (`s3`, `buckets`, `tmp_path`):** `ensure_bucket` creates and is idempotent; `object_exists`
   true/false (missing key, missing bucket); upload/download text round trip; `list_snapshots` returns exactly the
-  folder prefixes (and `[]` for an empty bucket); `upload_snapshot` then `download_snapshot` round-trips only the
+  folder prefixes (and `[]` for an empty bucket and for a missing bucket); `upload_snapshot` then `download_snapshot` round-trips only the
   part file.
 - **cdc_lambda_glue_test (`glue`):** create a job named `cdc-test-<hex8>`, set `CDC_GLUE_JOB_NAME` to it, call
   `lambda_handler(S3EventFactory.build(...), None)` → `get_job_runs` shows one run with the two exact arguments and

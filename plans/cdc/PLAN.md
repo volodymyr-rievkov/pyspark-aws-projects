@@ -135,11 +135,14 @@ The spec and this plan are committed first as a `docs(cdc)` commit.
 - [ ] Approved
 
 ### Session 8: Job orchestration and the CLI
-- Goal: SPEC §5.9, §5.11, §6.
-- Files to touch: `src/pyspark_aws_projects/cdc/{job.py,__main__.py}`,
+- Goal: SPEC §5.9, §5.11, §6, and `list_snapshots` returning `[]` for a missing bucket (§5.8, amended).
+- Files to touch: `src/pyspark_aws_projects/cdc/{job.py,__main__.py,storage.py (list_snapshots only)}`,
+  `tests/unit/pyspark_aws_projects/cdc/storage_test.py`, `tests/integration/cdc_storage_s3_test.py` (missing-bucket
+  cases only),
   `tests/unit/pyspark_aws_projects/cdc/{conftest.py (cli_mocks),job_test.py,main_test.py}`,
   `tests/integration/{cdc_job_s3_test.py,cdc_cli_subprocess_test.py}` (reuse `tests/shared/subprocess_output.py`).
-- Tests to write first (red): the four files per §7.4.
+- Tests to write first (red): the four files per §7.4, and the `list_snapshots` missing-bucket cases (unit:
+  `NoSuchBucket` → `[]`, other error re-raised; integration: missing bucket → `[]`).
 - Acceptance criteria: unit 100 % for `cdc`; the job integration test reproduces `CDC_SAMPLE_RUN`; the subprocess
   test starts Spark at most twice. Manual check (not a test): the three §5.11 commands on `data/cdc/Dump` print the
   §9 numbers (101, `I=3 U=2 D=1`, `101 -> 103`); paste the output into the session report.
