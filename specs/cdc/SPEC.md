@@ -636,8 +636,11 @@ D,10,Jack Hicks,Houston
 
 `uv add --group aws boto3 "boto3-stubs[s3,glue]"` (stubs give `S3Client`/`GlueClient` types for mypy strict).
 `[tool.uv] default-groups` gains `"aws"`. `.github/projects.json`: `"cdc": {"groups": ["spark", "aws"],
-"depends_on": ["common"]}`, added together with the first `tests/integration/cdc_*_test.py` (the
-config-paths test requires one per listed project). moto is **not** a Python dependency (it runs as a Docker image).
+"depends_on": ["common"]}`, added with the first `cdc` unit tests. Until the first
+`tests/integration/cdc_*_test.py` exists, `test_config_paths_exist_for_every_project` in
+`tests/unit/scripts/select_projects_test.py` skips only its integration-glob assertion for `cdc`
+(`if entry["project"] != "cdc":` around that one `assert`, with a one-line "temporary" comment); the change that
+adds the first `cdc` integration test removes the condition. moto is **not** a Python dependency (it runs as a Docker image).
 
 ### 8.2 Docker Compose
 

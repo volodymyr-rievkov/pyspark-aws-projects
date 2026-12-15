@@ -42,7 +42,7 @@ The spec and this plan are committed first as a `docs(cdc)` commit.
 
 ### Session 1: Tooling: aws group, moto service, CI services flag
 - Goal: SPEC §8.1–8.3. `uv add --group aws boto3 "boto3-stubs[s3,glue]"`, `aws` in `default-groups`; the `moto`
-  compose service; `select_projects` `services` flag; CI steps use it. The `cdc` entry in `projects.json` is Session 5.
+  compose service; `select_projects` `services` flag; CI steps use it. The `cdc` entry in `projects.json` is Session 2.
 - Files to touch: `pyproject.toml`, `uv.lock`, `docker-compose.test.yaml`,
   `scripts/select_projects.py`, `.github/workflows/python-tests.yaml`, `tests/unit/scripts/select_projects_test.py`,
   `tests/unit/pyspark_aws_projects/cdc/.gitkeep` (keep for now).
@@ -57,18 +57,22 @@ The spec and this plan are committed first as a `docs(cdc)` commit.
 - [ ] Approved
 
 ### Session 2: Models, settings, `.env.example` and the shared env-example reader
-- Goal: SPEC §5.1, §5.2, the factories of §7.1, `tests/shared/env_example.py`, `MOTO_ENDPOINT`/`MOTO_ENV`.
+- Goal: SPEC §5.1, §5.2, the factories of §7.1, `tests/shared/env_example.py`, `MOTO_ENDPOINT`/`MOTO_ENV`; the
+  `cdc` entry in `.github/projects.json` with the temporary integration-glob exemption of SPEC §8.1.
 - Files to touch: `src/pyspark_aws_projects/cdc/{models.py,settings.py}`, `.env.example`,
   `tests/shared/env_example.py`, `tests/shared/constants.py` (`MOTO_*` only), `tests/shared/factories/cdc.py`
   (`PersonFactory`, `ChangeFactory`, `CdcSettingsFactory`, `RunSummaryFactory`, `S3EventFactory`; the
   `RunSummaryFactory` default is the `CDC_SAMPLE_RUN` values of §7.3),
   `tests/unit/pyspark_aws_projects/cdc/settings_test.py` (delete `.gitkeep`),
-  `tests/unit/pyspark_aws_projects/etl_postgres/settings_test.py`.
+  `tests/unit/pyspark_aws_projects/etl_postgres/settings_test.py`, `.github/projects.json`,
+  `tests/unit/scripts/select_projects_test.py` (the §8.1 exemption only).
 - Tests to write first (red): `settings_test.py` per §7.4, including the `.env.example` check (needs
   `JOB_NAME_ENV`/`DEFAULT_JOB_NAME`: define them in `lambda_function.py` as constants only in this session); the
   etl test rewritten to `read_env_example()` + `ETL_POSTGRES_*` subset (requirement change). See them fail on
-  imports.
-- Acceptance criteria: both settings tests green; the etl test keeps every assertion it had, scoped to its prefix.
+  imports. Then add the `cdc` entry and see `test_config_paths_exist_for_every_project` fail on `cdc` before adding
+  the exemption.
+- Acceptance criteria: both settings tests green; the etl test keeps every assertion it had, scoped to its prefix;
+  `select_projects_test.py` green; `.github/projects.json` validates (`check json`).
 - Out of scope: the handler itself.
 - [ ] Done
 - [ ] Approved
@@ -95,16 +99,16 @@ The spec and this plan are committed first as a `docs(cdc)` commit.
 - [ ] Approved
 
 ### Session 5: Spark merge wrappers
-- Goal: SPEC §3.3, §5.7, and the `cdc` entry in `.github/projects.json` (SPEC §8.1), now that the first
+- Goal: SPEC §3.3, §5.7, and removing the temporary `cdc` exemption of SPEC §8.1 now that the first
   `tests/integration/cdc_*_test.py` exists.
 - Files to touch: `src/pyspark_aws_projects/cdc/merge.py`, `tests/unit/pyspark_aws_projects/cdc/{conftest.py,
   merge_test.py}` (`functions`, `window` fixtures), `tests/shared/constants.py` (`CDC_SAMPLE_RESULT`,
   `CDC_SAMPLE_SNAPSHOT_CSV`, the edge set), `tests/integration/conftest.py` (only if a small CSV-writing fixture is
   needed; reuse `text_folder` first), `tests/integration/{cdc_dms_spark_test.py,cdc_merge_spark_test.py}`,
-  `.github/projects.json`.
+  `tests/unit/scripts/select_projects_test.py` (remove the §8.1 exemption only).
 - Tests to write first (red): `merge_test` (mocks) and both integration files per §7.4.
 - Acceptance criteria: unit 100 % for `merge.py`; both integration files green on real Spark; the edge set gives
-  exactly the §7.3 result; `.github/projects.json` validates (`check json`) and `select_projects_test.py` is green.
+  exactly the §7.3 result; `select_projects_test.py` green with no `cdc` exemption left.
 - Out of scope: S3.
 - [ ] Done
 - [ ] Approved
