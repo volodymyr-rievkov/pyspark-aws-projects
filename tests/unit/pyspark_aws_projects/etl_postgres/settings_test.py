@@ -1,5 +1,3 @@
-from pathlib import Path
-
 import pytest
 
 from pyspark_aws_projects.etl_postgres.settings import (
@@ -12,10 +10,10 @@ from pyspark_aws_projects.etl_postgres.settings import (
     USER_ENV,
     load_settings,
 )
+from tests.shared.env_example import read_env_example
 from tests.shared.factories.etl_postgres import PostgresSettingsFactory
 
 PASSWORD = PostgresSettingsFactory.build().password
-ENV_EXAMPLE = Path(__file__).parents[4] / ".env.example"
 
 
 def test_defaults_when_only_password_is_set() -> None:
@@ -48,9 +46,8 @@ def test_repr_hides_password() -> None:
     assert PASSWORD not in repr(PostgresSettingsFactory.build())
 
 
-def test_env_example_is_in_sync_with_settings() -> None:
-    lines = [line for line in ENV_EXAMPLE.read_text(encoding="utf-8").splitlines() if line and not line.startswith("#")]
-    values = dict(line.split("=", 1) for line in lines)
+def test_env_example_etl_entries_match_the_settings() -> None:
+    values = {name: value for name, value in read_env_example().items() if name.startswith("ETL_POSTGRES_")}
 
     assert set(values) == {URL_ENV, USER_ENV, PASSWORD_ENV, TABLE_ENV}
     assert (values[URL_ENV], values[USER_ENV], values[TABLE_ENV]) == (DEFAULT_URL, DEFAULT_USER, DEFAULT_TABLE)

@@ -232,3 +232,12 @@ ETL_REFERENCE_SUMMARY = WordSummaryFactory.build(
         WordCountFactory.build(word="and", count=28),
     ],
 )
+
+# The moto service of docker-compose.test.yaml; the values are the cdc entries of .env.example.
+MOTO_ENDPOINT = "http://localhost:5000"
+MOTO_ENV = {
+    "AWS_ENDPOINT_URL": MOTO_ENDPOINT,
+    "AWS_ACCESS_KEY_ID": "testing",
+    "AWS_SECRET_ACCESS_KEY": "testing",
+    "AWS_DEFAULT_REGION": "us-east-1",
+}

@@ -1,0 +1,2 @@
+JOB_NAME_ENV = "CDC_GLUE_JOB_NAME"
+DEFAULT_JOB_NAME = "cdc-merge"

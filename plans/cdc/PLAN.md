@@ -74,7 +74,7 @@ The spec and this plan are committed first as a `docs(cdc)` commit.
 - Acceptance criteria: both settings tests green; the etl test keeps every assertion it had, scoped to its prefix;
   `select_projects_test.py` green; `.github/projects.json` validates (`check json`).
 - Out of scope: the handler itself.
-- [ ] Done
+- [x] Done
 - [ ] Approved
 
 ### Session 3: DMS simulator (pure)
