@@ -158,5 +158,5 @@ The spec and this plan are committed first as a `docs(cdc)` commit.
   all green with compose up; `.env.example` matches `settings.py` + `lambda_function.py`; SPEC matches the code
   (amend it in its own commit if anything drifted).
 - Out of scope: opening the PR (Stage 9 of `docs/AI_WORKFLOW.md`).
-- [ ] Done
+- [x] Done
 - [ ] Approved
