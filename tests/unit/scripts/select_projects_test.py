@@ -86,7 +86,7 @@ def test_select_projects_derives_matrix_fields_from_the_project_name() -> None:
         "project": "alpha",
         "group_flags": "--group spark",
         "java": True,
-        "postgres": False,
+        "services": False,
         "source": f"{SRC}/alpha",
         "unit": f"{UNIT}/alpha",
         "integration": "tests/integration/alpha_*_test.py",
@@ -189,10 +189,14 @@ def test_config_dependencies_refer_to_listed_projects() -> None:
         assert set(entry.get("depends_on", [])) <= listed, name
 
 
-def test_select_projects_flags_projects_that_need_postgres() -> None:
-    config = {"shared": [], "projects": {"db": {"groups": ["spark", "postgres"]}}}
+@pytest.mark.parametrize(
+    ("groups", "expected"),
+    [(["spark", "aws"], True), (["spark", "postgres"], True), (["spark"], False)],
+)
+def test_select_projects_flags_projects_that_need_services(groups: list[str], expected: bool) -> None:
+    config = {"shared": [], "projects": {"db": {"groups": groups}}}
 
     (entry,) = sp.select_projects(config, [f"{SRC}/db/x.py"])["include"]
 
-    assert entry["postgres"] is True
-    assert entry["group_flags"] == "--group spark --group postgres"
+    assert entry["services"] is expected
+    assert entry["group_flags"] == " ".join(f"--group {group}" for group in groups)

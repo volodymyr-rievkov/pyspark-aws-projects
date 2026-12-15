@@ -1,9 +1,11 @@
 from pyspark_aws_projects.als_recommender.models import RecommenderReport
 from pyspark_aws_projects.als_recommender.tuning import Tuning
+from pyspark_aws_projects.cdc.models import DELETE, INSERT, UPDATE, OpCounts
 from pyspark_aws_projects.employee_df.models import EmployeeReport, SalaryRange
 from pyspark_aws_projects.streaming.models import WordCountReport
 from pyspark_aws_projects.student_rdd.models import StudentReport
 from tests.shared.factories.als import GridResultFactory, MovieFactory, RatingFactory, RecommendationFactory
+from tests.shared.factories.cdc import ChangeFactory, PersonFactory, RunSummaryFactory
 from tests.shared.factories.employee import EmployeeFactory
 from tests.shared.factories.etl_postgres import WordSummaryFactory
 from tests.shared.factories.words import WordCountFactory
@@ -232,3 +234,105 @@ ETL_REFERENCE_SUMMARY = WordSummaryFactory.build(
         WordCountFactory.build(word="and", count=28),
     ],
 )
+
+# The moto service of docker-compose.test.yaml; the values are the cdc entries of .env.example.
+MOTO_ENDPOINT = "http://localhost:5000"
+MOTO_ENV = {
+    "AWS_ENDPOINT_URL": MOTO_ENDPOINT,
+    "AWS_ACCESS_KEY_ID": "testing",
+    "AWS_SECRET_ACCESS_KEY": "testing",
+    "AWS_DEFAULT_REGION": "us-east-1",
+}
+
+# Sample for cdc (specs/cdc/SPEC.md §7.3): 4 initial rows and the course's 6 change statements.
+CDC_SAMPLE_DUMP = """CREATE SCHEMA ahmad_schema;
+CREATE TABLE ahmad_schema.Persons (
+    PersonID int,
+    FullName varchar(255),
+    City varchar(255),
+    PRIMARY KEY (PersonID)
+);
+INSERT INTO ahmad_schema.Persons VALUES (7,'Rosa Huff','Phoenix');
+INSERT INTO ahmad_schema.Persons VALUES (8,'Clayton Jennings','Denver');
+INSERT INTO ahmad_schema.Persons VALUES (10,'Jack Hicks','Houston');
+INSERT INTO ahmad_schema.Persons VALUES (11,'Francis Davidson','Austin');
+
+Select * from ahmad_schema.Persons where City like "Denver";
+
+///////////////////// Commands for CDC
+Select * from ahmad_schema.Persons
+update ahmad_schema.Persons set FullName = 'ABC XYZ' where PersonId = 7;
+INSERT INTO ahmad_schema.Persons VALUES (130,'Alica Bing','New York');
+INSERT INTO ahmad_schema.Persons VALUES (131,'Malinda Bing','Detroit');
+INSERT INTO ahmad_schema.Persons VALUES (132,'Chandler Bing','Portland');
+update ahmad_schema.Persons set FullName = 'ABC XYZ' where PersonId = 8;
+DELETE FROM ahmad_schema.Persons where PersonId = 10;
+"""
+CDC_SAMPLE_LOAD_CSV = """7,Rosa Huff,Phoenix
+8,Clayton Jennings,Denver
+10,Jack Hicks,Houston
+11,Francis Davidson,Austin
+"""
+CDC_SAMPLE_CHANGES_CSV = """U,7,ABC XYZ,Phoenix
+I,130,Alica Bing,New York
+I,131,Malinda Bing,Detroit
+I,132,Chandler Bing,Portland
+U,8,ABC XYZ,Denver
+D,10,Jack Hicks,Houston
+"""
+CDC_SAMPLE_LOAD = [
+    PersonFactory.build(id=7, full_name="Rosa Huff", city="Phoenix"),
+    PersonFactory.build(id=8, full_name="Clayton Jennings", city="Denver"),
+    PersonFactory.build(id=10, full_name="Jack Hicks", city="Houston"),
+    PersonFactory.build(id=11, full_name="Francis Davidson", city="Austin"),
+]
+CDC_SAMPLE_CHANGES = [
+    ChangeFactory.build(op=UPDATE, person=PersonFactory.build(id=7, full_name="ABC XYZ", city="Phoenix")),
+    ChangeFactory.build(op=INSERT, person=PersonFactory.build(id=130, full_name="Alica Bing", city="New York")),
+    ChangeFactory.build(op=INSERT, person=PersonFactory.build(id=131, full_name="Malinda Bing", city="Detroit")),
+    ChangeFactory.build(op=INSERT, person=PersonFactory.build(id=132, full_name="Chandler Bing", city="Portland")),
+    ChangeFactory.build(op=UPDATE, person=PersonFactory.build(id=8, full_name="ABC XYZ", city="Denver")),
+    ChangeFactory.build(op=DELETE, person=PersonFactory.build(id=10, full_name="Jack Hicks", city="Houston")),
+]
+
+# The change-file run of specs/cdc/SPEC.md §7.3 (RunSummaryFactory default).
+CDC_SAMPLE_RUN = RunSummaryFactory.build()
+# The merge of CDC_SAMPLE_LOAD with CDC_SAMPLE_CHANGES (specs/cdc/SPEC.md §7.3), sorted by id.
+CDC_SAMPLE_RESULT = [
+    PersonFactory.build(id=7, full_name="ABC XYZ", city="Phoenix"),
+    PersonFactory.build(id=8, full_name="ABC XYZ", city="Denver"),
+    PersonFactory.build(id=11, full_name="Francis Davidson", city="Austin"),
+    PersonFactory.build(id=130, full_name="Alica Bing", city="New York"),
+    PersonFactory.build(id=131, full_name="Malinda Bing", city="Detroit"),
+    PersonFactory.build(id=132, full_name="Chandler Bing", city="Portland"),
+]
+CDC_SAMPLE_SNAPSHOT_CSV = """id,full_name,city
+7,ABC XYZ,Phoenix
+8,ABC XYZ,Denver
+11,Francis Davidson,Austin
+130,Alica Bing,New York
+131,Malinda Bing,Detroit
+132,Chandler Bing,Portland
+"""
+
+# The edge set of specs/cdc/SPEC.md §7.3: repeated ids, I on an existing id, U/D on a missing id, a quoted comma.
+CDC_EDGE_CURRENT_CSV = """1,Ann,Oslo
+2,Bob,Rome
+3,"Cy, Jr",Kyiv
+"""
+CDC_EDGE_CHANGES_CSV = """U,1,Ann B,Oslo
+I,4,Dan,Lima
+U,4,Dan X,Lima
+D,2,Bob,Rome
+I,2,Bob2,Rome
+D,9,Zed,Nowhere
+U,8,Eve,Bern
+D,3,"Cy, Jr",Kyiv
+"""
+CDC_EDGE_RESULT = [
+    PersonFactory.build(id=1, full_name="Ann B", city="Oslo"),
+    PersonFactory.build(id=2, full_name="Bob2", city="Rome"),
+    PersonFactory.build(id=4, full_name="Dan X", city="Lima"),
+    PersonFactory.build(id=8, full_name="Eve", city="Bern"),
+]
+CDC_EDGE_OP_COUNTS = OpCounts(inserts=2, updates=3, deletes=3)

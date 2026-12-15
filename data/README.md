@@ -16,3 +16,5 @@ the CLI reads every file in it; `06-ETL/WordData.txt` is a different file).
 
 For `etl_postgres`: copy `WordData.txt` from `Code/06-ETL/` into `data/etl_postgres/` (a different file from the
 streaming one).
+
+For `cdc`: copy `Dump` from `Code/07-Project (CDC)/` into `data/cdc/`.

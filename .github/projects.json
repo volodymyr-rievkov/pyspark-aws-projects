@@ -18,6 +18,7 @@
     "employee_df": { "groups": ["spark"], "depends_on": ["common"] },
     "als_recommender": { "groups": ["spark", "ml"], "depends_on": ["common"] },
     "streaming": { "groups": ["spark"], "depends_on": ["common"] },
-    "etl_postgres": { "groups": ["spark", "postgres"], "depends_on": ["common"] }
+    "etl_postgres": { "groups": ["spark", "postgres"], "depends_on": ["common"] },
+    "cdc": { "groups": ["spark", "aws"], "depends_on": ["common"] }
   }
 }

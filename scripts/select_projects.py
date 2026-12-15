@@ -16,6 +16,9 @@ UNIT_ROOT = "tests/unit/pyspark_aws_projects"
 INTEGRATION_ROOT = "tests/integration"
 _PACKAGE_PATH = re.compile(rf"^(?:{re.escape(SOURCE_ROOT)}|{re.escape(UNIT_ROOT)})/([^/]+)/")
 
+# Dependency groups whose integration tests need the docker-compose services.
+SERVICE_GROUPS = frozenset({"postgres", "aws"})
+
 
 def load_config(path: Path = CONFIG_PATH) -> dict[str, Any]:
     result: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
@@ -37,7 +40,7 @@ def _matrix_entry(name: str, entry: Mapping[str, Any]) -> dict[str, Any]:
         "project": name,
         "group_flags": " ".join(f"--group {group}" for group in groups),
         "java": "spark" in groups,
-        "postgres": "postgres" in groups,
+        "services": bool(SERVICE_GROUPS & set(groups)),
         "source": f"{SOURCE_ROOT}/{name}",
         "unit": f"{UNIT_ROOT}/{name}",
         "integration": f"{INTEGRATION_ROOT}/{name}_*_test.py",
