@@ -24,6 +24,8 @@ from tests.shared.subprocess_output import clean_stdout
 
 MODULE = "pyspark_aws_projects.etl_postgres"
 TIMEOUT_SECONDS = 300
+# Spark log lines the bundled log4j config must hide (the shutdown one shows up on Windows only).
+LOG_NOISE = ("ShutdownHookManager", "log4j profile", "Setting default log level")
 SAMPLE_TOP = [
     WordCountFactory.build(word="cat", count=2),
     WordCountFactory.build(word="the", count=2),
@@ -71,6 +73,7 @@ def test_cli_overwrites_then_appends_and_prints_the_report(
         WordSummaryFactory.build(top=SAMPLE_TOP), pg_settings.table, "overwrite"
     )
     assert "Traceback" not in first.stderr
+    assert [noise for noise in LOG_NOISE if noise in first.stderr] == []
     assert _row_count(postgres, pg_settings) == SAMPLE_ROWS
 
     second = _run_cli(env, str(path), "--mode", "append", "--top", "1")

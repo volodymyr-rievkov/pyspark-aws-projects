@@ -88,6 +88,15 @@ jobs:
           distribution: temurin
           java-version: "17"
 
+      # Spark packages (spark.jars.packages) land in ~/.ivy2.5.2; the cache keeps Maven Central out of every run.
+      - name: Cache Spark packages
+        if: ${{ matrix.java }}
+        uses: actions/cache@v4
+        with:
+          path: ~/.ivy2.5.2
+          key: spark-packages-${{ runner.os }}-${{ hashFiles('src/pyspark_aws_projects/*/pipeline.py') }}
+          restore-keys: spark-packages-${{ runner.os }}-
+
       - name: Install dependencies
         run: uv sync --locked --no-default-groups --group dev ${{ matrix.group_flags }}
 

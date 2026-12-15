@@ -561,12 +561,22 @@ Local use: `docker compose -f docker-compose.test.yaml up -d --wait` before inte
   docker-cache step and the "No external services yet" comment.
 - `.github/projects.json` `shared` gains `"docker-compose.test.yaml"`, `"docker/"` and `".env.example"`.
 - Every project's integration job now resolves the JDBC jar at Spark start (the shared `spark` fixture, §7.2):
-  about 1.4 MB from Maven Central per job. No ivy cache step (keep it small).
+  about 1.4 MB from Maven Central per job. A `Cache Spark packages` step (`actions/cache`, only when `matrix.java`)
+  keeps `~/.ivy2.5.2` between runs, keyed on the `pipeline.py` files that name packages, so a Maven Central
+  outage doesn't break the jobs (one did, on PR #5).
 
 ### 8.4 Other
 
 - `.gitignore` already has `.env`. `data/` is ignored.
 - No AWS credentials anywhere. The `detect-aws-credentials` hook stays green.
+- **Quiet Spark logs:** `common/spark_session.py` passes `common/log4j2.properties` to the driver JVM
+  (`spark.driver.extraJavaOptions=-Dlog4j2.configurationFile=<file URI>` in `QUIET_CONFIG`). The file keeps the root
+  logger at `warn`, so Spark skips its "default log4j profile" and "Setting default log level" notices (the session
+  still lowers the level to `ERROR`), and turns `org.apache.spark.util.ShutdownHookManager` off. On Windows that
+  logger prints a harmless error at exit because the JVM still holds the JDBC jar. Spark's Ivy report for
+  `spark.jars.packages` and the JVM's `Using incubator modules` warning have no switch and stay on stderr. Tests:
+  `spark_session_test` checks the option and the file, and `etl_postgres_cli_subprocess_test` checks that none of
+  the three notices reaches stderr.
 
 ## 9. Reference answers (`Code/06-ETL/WordData.txt`)
 
