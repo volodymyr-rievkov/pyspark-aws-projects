@@ -115,6 +115,19 @@ def test_list_snapshots_skips_a_page_without_prefixes(s3_mock: MagicMock) -> Non
     assert list_snapshots(_client(s3_mock), BUCKET) == ["snapshots/0001-a/"]
 
 
+def test_list_snapshots_of_a_missing_bucket_is_empty(s3_mock: MagicMock) -> None:
+    s3_mock.get_paginator.return_value.paginate.side_effect = _client_error("NoSuchBucket")
+
+    assert list_snapshots(_client(s3_mock), BUCKET) == []
+
+
+def test_list_snapshots_reraises_other_errors(s3_mock: MagicMock) -> None:
+    s3_mock.get_paginator.return_value.paginate.side_effect = _client_error("AccessDenied")
+
+    with pytest.raises(ClientError):
+        list_snapshots(_client(s3_mock), BUCKET)
+
+
 def test_download_snapshot_names_files_by_their_last_key_part(s3_mock: MagicMock, tmp_path: Path) -> None:
     paginator = s3_mock.get_paginator.return_value
     paginator.paginate.return_value = [

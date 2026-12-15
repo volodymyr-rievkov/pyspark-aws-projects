@@ -63,6 +63,10 @@ def test_list_snapshots_is_empty_for_an_empty_bucket(s3: "S3Client", buckets: Cd
     assert list_snapshots(s3, buckets.temp_bucket) == []
 
 
+def test_list_snapshots_is_empty_for_a_missing_bucket(s3: "S3Client", buckets: CdcSettings) -> None:
+    assert list_snapshots(s3, buckets.final_bucket) == []
+
+
 def test_list_snapshots_returns_exactly_the_folder_prefixes(s3: "S3Client", buckets: CdcSettings) -> None:
     for key in ("snapshots/0001-a/part-0.csv", "snapshots/0001-a/part-1.csv", "snapshots/0002-b/part-0.csv", "other/x"):
         upload_text(s3, buckets.temp_bucket, key, TEXT)

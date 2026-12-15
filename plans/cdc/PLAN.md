@@ -147,7 +147,7 @@ The spec and this plan are committed first as a `docs(cdc)` commit.
   test starts Spark at most twice. Manual check (not a test): the three §5.11 commands on `data/cdc/Dump` print the
   §9 numbers (101, `I=3 U=2 D=1`, `101 -> 103`); paste the output into the session report.
 - Out of scope: docs.
-- [ ] Done
+- [x] Done
 - [ ] Approved
 
 ### Session 9: Docs and the full gates

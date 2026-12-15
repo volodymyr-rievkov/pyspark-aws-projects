@@ -49,9 +49,14 @@ def download_file(s3: "S3Client", bucket: str, key: str, target: Path) -> None:
 
 
 def list_snapshots(s3: "S3Client", bucket: str) -> list[str]:
-    """List the snapshot folder prefixes of the bucket."""
-    pages = s3.get_paginator("list_objects_v2").paginate(Bucket=bucket, Prefix=SNAPSHOT_PREFIX, Delimiter="/")
-    return [entry["Prefix"] for page in pages for entry in page.get("CommonPrefixes", [])]
+    """List snapshot folder prefixes of the bucket; a missing bucket has none."""
+    try:
+        pages = s3.get_paginator("list_objects_v2").paginate(Bucket=bucket, Prefix=SNAPSHOT_PREFIX, Delimiter="/")
+        return [entry["Prefix"] for page in pages for entry in page.get("CommonPrefixes", [])]
+    except ClientError as error:
+        if error.response["Error"]["Code"] == "NoSuchBucket":
+            return []
+        raise
 
 
 def download_snapshot(s3: "S3Client", bucket: str, prefix: str, folder: Path) -> None:
