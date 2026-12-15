@@ -139,7 +139,9 @@ Consequences (all in Session 1 of the plan):
   same file (it patches `words.sf`). `tests/integration/streaming_schema_spark_test.py` →
   `tests/integration/common_words_spark_test.py` (uses the plain `spark` fixture; the split result doesn't depend on
   shuffle partitions). `tests/shared/factories/streaming.py` → `tests/shared/factories/words.py` (same
-  `WordCountFactory`). Every import of the old paths is updated.
+  `WordCountFactory`). Every import of the old paths is updated. `common_words_spark_test.py` also gains one
+  `count_words` → `to_word_counts` case over real Spark (the two sample files give `STREAMING_SAMPLE_COUNTS`), because
+  CI measures `common`'s integration coverage with `common_*` tests only.
 - Unit fixtures: `frame` exists in three conftests (als, employee, streaming) and `spark_mock` in one. Move one
   `frame` (`mocker.MagicMock(name="frame")`) and `spark_mock` (`mocker.MagicMock(name="spark")`) to a new
   `tests/unit/pyspark_aws_projects/conftest.py` and delete the copies. The `functions` fixtures stay per module
