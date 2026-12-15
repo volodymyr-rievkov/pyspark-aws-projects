@@ -7,3 +7,10 @@
   [--seed 42] [--blocks 10] [--course-grid]` prints the text report and, with `--output`, saves every recommendation
   as CSV. The default run takes about 2 minutes; `--course-grid` 30+. Needs Java 17+ (and winutils + `HADOOP_HOME` on
   Windows for `--output`). Spec: `specs/als-recommender/SPEC.md`.
+
+## Presentation demo
+```
+bash src/pyspark_aws_projects/als_recommender/demo.sh
+```
+- Trains with the default grid (about 2 minutes) and `--output output/als_recommender/recs`: CV RMSE per grid
+  point, test RMSE, top 5 for the first users, then the first rows of the saved CSV.
