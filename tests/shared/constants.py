@@ -5,7 +5,7 @@ from pyspark_aws_projects.employee_df.models import EmployeeReport, SalaryRange
 from pyspark_aws_projects.streaming.models import WordCountReport
 from pyspark_aws_projects.student_rdd.models import StudentReport
 from tests.shared.factories.als import GridResultFactory, MovieFactory, RatingFactory, RecommendationFactory
-from tests.shared.factories.cdc import ChangeFactory, PersonFactory
+from tests.shared.factories.cdc import ChangeFactory, PersonFactory, RunSummaryFactory
 from tests.shared.factories.employee import EmployeeFactory
 from tests.shared.factories.etl_postgres import WordSummaryFactory
 from tests.shared.factories.words import WordCountFactory
@@ -294,3 +294,6 @@ CDC_SAMPLE_CHANGES = [
     ChangeFactory.build(op=UPDATE, person=PersonFactory.build(id=8, full_name="ABC XYZ", city="Denver")),
     ChangeFactory.build(op=DELETE, person=PersonFactory.build(id=10, full_name="Jack Hicks", city="Houston")),
 ]
+
+# The change-file run of specs/cdc/SPEC.md §7.3 (RunSummaryFactory default).
+CDC_SAMPLE_RUN = RunSummaryFactory.build()

@@ -95,7 +95,7 @@ The spec and this plan are committed first as a `docs(cdc)` commit.
 - Tests to write first (red): the three files' cases of §7.4 (report texts exactly as §3.5).
 - Acceptance criteria: 100 % unit coverage of the three modules.
 - Out of scope: Spark.
-- [ ] Done
+- [x] Done
 - [ ] Approved
 
 ### Session 5: Spark merge wrappers
