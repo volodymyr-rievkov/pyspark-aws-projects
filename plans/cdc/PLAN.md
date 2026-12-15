@@ -131,7 +131,7 @@ The spec and this plan are committed first as a `docs(cdc)` commit.
 - Tests to write first (red): both files per §7.4.
 - Acceptance criteria: the module imports nothing from the repo; unit 100 %; integration green against moto Glue.
 - Out of scope: S3 notification wiring.
-- [ ] Done
+- [x] Done
 - [ ] Approved
 
 ### Session 8: Job orchestration and the CLI
