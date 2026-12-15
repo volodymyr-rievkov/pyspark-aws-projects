@@ -28,6 +28,7 @@ from pyspark_aws_projects.streaming.stream import SPARK_CONFIG
 from tests.shared.constants import ALS_SAMPLE_MOVIES, ALS_SAMPLE_RATINGS, MOTO_ENDPOINT, MOTO_ENV, TEST_TUNING
 from tests.shared.factories.als import MovieFactory, RatingFactory
 from tests.shared.factories.cdc import CdcSettingsFactory
+from tests.shared.spark_startup import startup_config
 
 if TYPE_CHECKING:
     from mypy_boto3_glue import GlueClient
@@ -37,6 +38,8 @@ if TYPE_CHECKING:
 COMPOSE_PASSWORD = "etl"  # noqa: S105  (matches docker-compose.test.yaml)
 POSTGRES_CONNINFO = f"host=localhost port=5432 dbname=etl user=etl password={COMPOSE_PASSWORD}"
 MOTO_API = f"{MOTO_ENDPOINT}/moto-api/"
+# Spark config a project's integration tests need at start-up (e.g. extra packages), keyed by project.
+STARTUP_CONFIGS = {"etl_postgres": JDBC_SPARK_CONFIG}
 
 
 @pytest.fixture(scope="session")
@@ -95,12 +98,14 @@ def buckets(s3: "S3Client") -> CdcSettings:
 
 
 @pytest.fixture(scope="session")
-def spark() -> Iterator[SparkSession]:
+def spark(request: pytest.FixtureRequest) -> Iterator[SparkSession]:
+    """One Spark session per run, with the start-up config of the projects whose tests were collected."""
+    collected = [item.path for item in request.session.items]
     session = create_spark_session(
         "tests",
         master="local[1]",
         config={
-            **JDBC_SPARK_CONFIG,
+            **startup_config(collected, STARTUP_CONFIGS),
             "spark.ui.enabled": "false",
             "spark.python.use.daemon": "false",
             "spark.default.parallelism": "1",

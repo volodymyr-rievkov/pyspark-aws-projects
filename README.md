@@ -42,3 +42,6 @@ tests write checkpoint files, so on Windows they need `HADOOP_HOME` too.
 CI runs unit and integration tests only for the projects a PR touches, installing only their dependency groups.
 A change to a shared file (`pyproject.toml`, `uv.lock`, workflows, `tests/shared`, ...) runs every project. When a
 project gets its first tests, add it to `.github/projects.json` (a unit test and the CI plan job fail if you forget).
+The integration `spark` session is started once per run with the start-up config (e.g. `spark.jars.packages`) of
+only the projects whose tests were collected; declare a project's in `STARTUP_CONFIGS` in
+`tests/integration/conftest.py`. A session with packages retries a failed start (download) up to 3 times.
