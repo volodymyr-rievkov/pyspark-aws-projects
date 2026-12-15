@@ -28,7 +28,7 @@ from pyspark_aws_projects.streaming.stream import SPARK_CONFIG
 from tests.shared.constants import ALS_SAMPLE_MOVIES, ALS_SAMPLE_RATINGS, MOTO_ENDPOINT, MOTO_ENV, TEST_TUNING
 from tests.shared.factories.als import MovieFactory, RatingFactory
 from tests.shared.factories.cdc import CdcSettingsFactory
-from tests.shared.spark_startup import startup_config
+from tests.shared.spark_startup import start_session, startup_config
 
 if TYPE_CHECKING:
     from mypy_boto3_glue import GlueClient
@@ -101,10 +101,9 @@ def buckets(s3: "S3Client") -> CdcSettings:
 def spark(request: pytest.FixtureRequest) -> Iterator[SparkSession]:
     """One Spark session per run, with the start-up config of the projects whose tests were collected."""
     collected = [item.path for item in request.session.items]
-    session = create_spark_session(
-        "tests",
-        master="local[1]",
-        config={
+    session = start_session(
+        partial(create_spark_session, "tests", "local[1]"),
+        {
             **startup_config(collected, STARTUP_CONFIGS),
             "spark.ui.enabled": "false",
             "spark.python.use.daemon": "false",
