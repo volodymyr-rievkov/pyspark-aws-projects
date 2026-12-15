@@ -7,12 +7,20 @@ from pytest_mock import MockerFixture
 from pyspark_aws_projects.common import spark_session
 from pyspark_aws_projects.common.spark_session import (
     DEFAULT_MASTER,
+    LOG_CONFIG,
     LOG_LEVEL,
     create_spark_session,
     use_current_python,
 )
 
 CONSOLE_PROGRESS_KEY = "spark.ui.showConsoleProgress"
+LOG_CONFIG_OPTION = ("spark.driver.extraJavaOptions", f"-Dlog4j2.configurationFile={LOG_CONFIG.as_uri()}")
+SHUTDOWN_LOGGER = "org.apache.spark.util.ShutdownHookManager"
+
+
+def _properties(text: str) -> dict[str, str]:
+    pairs = (line.split("=", 1) for line in text.splitlines() if "=" in line and not line.startswith("#"))
+    return {key.strip(): value.strip() for key, value in pairs}
 
 
 def test_use_current_python_overwrites_existing_value() -> None:
@@ -42,7 +50,12 @@ def test_create_spark_session_wires_name_master_and_config(mocker: MockerFixture
 
     builder.appName.assert_called_once_with("my-app")
     builder.master.assert_called_once_with("local[2]")
-    assert [c.args for c in builder.config.call_args_list] == [(CONSOLE_PROGRESS_KEY, "false"), ("a", "1"), ("b", "2")]
+    assert [c.args for c in builder.config.call_args_list] == [
+        (CONSOLE_PROGRESS_KEY, "false"),
+        LOG_CONFIG_OPTION,
+        ("a", "1"),
+        ("b", "2"),
+    ]
     assert result is builder.getOrCreate.return_value
 
 
@@ -51,11 +64,12 @@ def test_create_spark_session_defaults_to_default_master_and_quiet_config_only(m
     builder = spark_cls.builder
     builder.appName.return_value = builder
     builder.master.return_value = builder
+    builder.config.return_value = builder
 
     create_spark_session("my-app")
 
     builder.master.assert_called_once_with(DEFAULT_MASTER)
-    assert [c.args for c in builder.config.call_args_list] == [(CONSOLE_PROGRESS_KEY, "false")]
+    assert [c.args for c in builder.config.call_args_list] == [(CONSOLE_PROGRESS_KEY, "false"), LOG_CONFIG_OPTION]
 
 
 def test_create_spark_session_points_workers_at_current_python(
@@ -78,7 +92,7 @@ def test_create_spark_session_lets_caller_config_override_quiet_defaults(mocker:
 
     create_spark_session("my-app", config={CONSOLE_PROGRESS_KEY: "true"})
 
-    assert [c.args for c in builder.config.call_args_list] == [(CONSOLE_PROGRESS_KEY, "true")]
+    assert [c.args for c in builder.config.call_args_list] == [(CONSOLE_PROGRESS_KEY, "true"), LOG_CONFIG_OPTION]
 
 
 def test_create_spark_session_raises_log_level_to_error_only(mocker: MockerFixture) -> None:
@@ -92,3 +106,11 @@ def test_create_spark_session_raises_log_level_to_error_only(mocker: MockerFixtu
 
     assert LOG_LEVEL == "ERROR"
     builder.getOrCreate.return_value.sparkContext.setLogLevel.assert_called_once_with(LOG_LEVEL)
+
+
+def test_log_config_silences_the_shutdown_logger_and_keeps_root_at_warn() -> None:
+    properties = _properties(LOG_CONFIG.read_text(encoding="utf-8"))
+
+    assert properties["rootLogger.level"] == "warn"
+    assert properties["logger.shutdown.name"] == SHUTDOWN_LOGGER
+    assert properties["logger.shutdown.level"] == "off"

@@ -1,12 +1,17 @@
 import os
 import sys
 from collections.abc import Mapping, MutableMapping
+from pathlib import Path
 
 from pyspark.sql import SparkSession
 
 DEFAULT_MASTER = "local[*]"
 LOG_LEVEL = "ERROR"
-QUIET_CONFIG = {"spark.ui.showConsoleProgress": "false"}
+LOG_CONFIG = Path(__file__).with_name("log4j2.properties")
+QUIET_CONFIG = {
+    "spark.ui.showConsoleProgress": "false",
+    "spark.driver.extraJavaOptions": f"-Dlog4j2.configurationFile={LOG_CONFIG.as_uri()}",
+}
 
 
 def use_current_python(environ: MutableMapping[str, str]) -> None:

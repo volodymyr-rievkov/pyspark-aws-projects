@@ -4,17 +4,16 @@ from unittest.mock import MagicMock
 
 import pytest
 
+from pyspark_aws_projects.common.words import COUNT, WORD
 from pyspark_aws_projects.streaming.models import WordCountReport
-from pyspark_aws_projects.streaming.schema import COUNT, VALUE, WORD, WORD_SEPARATOR
 from pyspark_aws_projects.streaming.stream import (
     MEMORY_TABLE,
     WATCH_TRIGGER,
     count_once,
-    count_words,
     read_lines,
     watch,
 )
-from tests.shared.factories.streaming import WordCountFactory
+from tests.shared.factories.words import WordCountFactory
 
 if TYPE_CHECKING:
     from pyspark.sql import DataFrame, SparkSession
@@ -32,25 +31,6 @@ def test_read_lines_returns_the_streaming_text_reader(spark_mock: MagicMock) -> 
 
     spark_mock.readStream.text.assert_called_once_with("in")
     assert result is spark_mock.readStream.text.return_value
-
-
-def test_count_words_splits_explodes_filters_groups_and_counts(frame: MagicMock, functions: MagicMock) -> None:
-    exploded = frame.select.return_value
-    counted = exploded.filter.return_value.groupBy.return_value.count.return_value
-    not_empty = functions.col.return_value.__ne__.return_value = MagicMock(name="not_empty")
-
-    result = count_words(cast("DataFrame", frame))
-
-    functions.col.assert_any_call(VALUE)
-    functions.split.assert_called_once_with(functions.col.return_value, WORD_SEPARATOR)
-    functions.explode.assert_called_once_with(functions.split.return_value)
-    functions.explode.return_value.alias.assert_called_once_with(WORD)
-    frame.select.assert_called_once_with(functions.explode.return_value.alias.return_value)
-    functions.col.assert_any_call(WORD)
-    functions.col.return_value.__ne__.assert_called_once_with("")
-    exploded.filter.assert_called_once_with(not_empty)
-    exploded.filter.return_value.groupBy.assert_called_once_with(WORD)
-    assert result is counted
 
 
 def test_count_once_without_checkpoint_chains_the_memory_writer(spark_mock: MagicMock, frame: MagicMock) -> None:

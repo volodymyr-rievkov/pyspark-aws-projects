@@ -9,19 +9,15 @@ import pytest
 from pyspark_aws_projects.streaming.models import WordCountReport
 from pyspark_aws_projects.streaming.report import format_report
 from tests.shared.constants import STREAMING_SAMPLE_COUNTS, STREAMING_SAMPLE_FILES
+from tests.shared.subprocess_output import clean_stdout
 
 MODULE = "pyspark_aws_projects.streaming"
 TIMEOUT_SECONDS = 300
 WATCH_SECONDS = "10"
 SAMPLE_LINES = 5
-TASKKILL_NOISE = re.compile(r"^SUCCESS: .*\n", re.MULTILINE)  # Windows: PySpark's shutdown prints it to stdout
 MIC_ROW = re.compile(r"\|Mic\s*\|3\s*\|")
 
 TextFolder = Callable[[Mapping[str, bytes]], Path]
-
-
-def _clean(stdout: str) -> str:
-    return TASKKILL_NOISE.sub("", stdout)
 
 
 def _run_cli(*args: str) -> subprocess.CompletedProcess[str]:
@@ -41,7 +37,7 @@ def test_cli_once_prints_the_sample_report(text_folder: TextFolder) -> None:
     result = _run_cli(str(folder))
 
     assert result.returncode == 0, result.stderr
-    assert _clean(result.stdout) == format_report(WordCountReport(SAMPLE_LINES, STREAMING_SAMPLE_COUNTS))
+    assert clean_stdout(result.stdout) == format_report(WordCountReport(SAMPLE_LINES, STREAMING_SAMPLE_COUNTS))
     assert "[Stage" not in result.stderr
     assert "psutil" not in result.stderr
 

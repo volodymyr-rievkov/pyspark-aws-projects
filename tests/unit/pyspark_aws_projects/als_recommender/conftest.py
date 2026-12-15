@@ -12,12 +12,6 @@ from tests.shared.constants import ALS_SAMPLE_REPORT
 
 
 @pytest.fixture
-def frame(mocker: MockerFixture) -> MagicMock:
-    """A MagicMock standing in for a DataFrame."""
-    return cast("MagicMock", mocker.MagicMock(name="frame"))
-
-
-@pytest.fixture
 def functions(mocker: MockerFixture) -> MagicMock:
     """Patch the functions module (sf) used by pipeline, which needs no Spark."""
     return cast("MagicMock", mocker.patch.object(pipeline, "sf"))

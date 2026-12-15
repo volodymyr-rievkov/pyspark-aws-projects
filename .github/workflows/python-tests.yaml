@@ -88,24 +88,28 @@ jobs:
           distribution: temurin
           java-version: "17"
 
+      # Spark packages (spark.jars.packages) land in ~/.ivy2.5.2; the cache keeps Maven Central out of every run.
+      - name: Cache Spark packages
+        if: ${{ matrix.java }}
+        uses: actions/cache@v4
+        with:
+          path: ~/.ivy2.5.2
+          key: spark-packages-${{ runner.os }}-${{ hashFiles('src/pyspark_aws_projects/*/pipeline.py') }}
+          restore-keys: spark-packages-${{ runner.os }}-
+
       - name: Install dependencies
         run: uv sync --locked --no-default-groups --group dev ${{ matrix.group_flags }}
 
-      # No external services yet; re-enable with docker-compose.test.yaml if needed.
-      # - name: Cache Docker images
-      #   uses: ScribeMD/docker-cache@0.5.0
-      #   with:
-      #     key: docker-${{ runner.os }}-${{ hashFiles('docker-compose.test.yaml') }}
-      #
-      # - name: Start services
-      #   run: docker compose -f docker-compose.test.yaml up -d --build --wait
+      - name: Start services
+        if: ${{ matrix.postgres }}
+        run: docker compose -f docker-compose.test.yaml up -d --wait
 
       - name: Run integration tests
         run: uv run pytest -m integration ${{ matrix.integration }} --cov=${{ matrix.source }} --cov-report=
 
-      # - name: Stop services
-      #   if: always()
-      #   run: docker compose -f docker-compose.test.yaml down -v
+      - name: Stop services
+        if: ${{ always() && matrix.postgres }}
+        run: docker compose -f docker-compose.test.yaml down -v
 
       - name: Upload coverage
         if: always()

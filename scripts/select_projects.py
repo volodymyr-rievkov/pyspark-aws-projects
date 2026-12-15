@@ -37,6 +37,7 @@ def _matrix_entry(name: str, entry: Mapping[str, Any]) -> dict[str, Any]:
         "project": name,
         "group_flags": " ".join(f"--group {group}" for group in groups),
         "java": "spark" in groups,
+        "postgres": "postgres" in groups,
         "source": f"{SOURCE_ROOT}/{name}",
         "unit": f"{UNIT_ROOT}/{name}",
         "integration": f"{INTEGRATION_ROOT}/{name}_*_test.py",

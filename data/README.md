@@ -13,3 +13,6 @@ For `als_recommender`: copy `ratings.csv` and `movies.csv` from
 
 For `streaming`: copy `WordData.txt` from `Code/05-Spark Streaming/` into `data/streaming/` (a folder, because
 the CLI reads every file in it; `06-ETL/WordData.txt` is a different file).
+
+For `etl_postgres`: copy `WordData.txt` from `Code/06-ETL/` into `data/etl_postgres/` (a different file from the
+streaming one).

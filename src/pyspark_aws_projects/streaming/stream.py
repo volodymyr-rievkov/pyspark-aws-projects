@@ -2,9 +2,8 @@ from typing import TYPE_CHECKING
 
 from pyspark.sql import functions as sf
 
+from pyspark_aws_projects.common.words import COUNT, WORD, to_word_counts
 from pyspark_aws_projects.streaming.models import WordCountReport
-from pyspark_aws_projects.streaming.rows import to_word_counts
-from pyspark_aws_projects.streaming.schema import COUNT, VALUE, WORD, WORD_SEPARATOR
 
 if TYPE_CHECKING:
     from pyspark.sql import DataFrame, SparkSession
@@ -19,12 +18,6 @@ SPARK_CONFIG = {"spark.sql.shuffle.partitions": "1"}
 def read_lines(spark: "SparkSession", folder: str) -> "DataFrame":
     """Stream the text files of a folder, one row per line."""
     return spark.readStream.text(folder)
-
-
-def count_words(lines: "DataFrame") -> "DataFrame":
-    """Split lines into words and count each word."""
-    words = lines.select(sf.explode(sf.split(sf.col(VALUE), WORD_SEPARATOR)).alias(WORD))
-    return words.filter(sf.col(WORD) != "").groupBy(WORD).count()
 
 
 def count_once(spark: "SparkSession", counts: "DataFrame", checkpoint: str | None) -> WordCountReport:

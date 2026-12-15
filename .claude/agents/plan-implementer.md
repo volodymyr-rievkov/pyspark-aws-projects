@@ -16,3 +16,4 @@ You implement exactly one session of a plan. The prompt names the plan and the s
   `tokensave_context` for code lookups; Read a file with the normal tool before editing it.
 - Finish with `uv run pre-commit run --all-files`, `uv run pytest -m unit`, `uv run pytest -m integration`, commit per the
   plan, and return the plan's "Session report" as your final message.
+- The commit's `Co-Authored-By` line names your own model (the implementer), never the orchestrator's.

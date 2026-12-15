@@ -5,8 +5,9 @@ from pathlib import Path
 
 from pyspark_aws_projects.common.cli import positive_int
 from pyspark_aws_projects.common.spark_session import create_spark_session
+from pyspark_aws_projects.common.words import count_words
 from pyspark_aws_projects.streaming.report import format_report
-from pyspark_aws_projects.streaming.stream import SPARK_CONFIG, count_once, count_words, read_lines, watch
+from pyspark_aws_projects.streaming.stream import SPARK_CONFIG, count_once, read_lines, watch
 
 APP_NAME = "streaming-wordcount"
 
