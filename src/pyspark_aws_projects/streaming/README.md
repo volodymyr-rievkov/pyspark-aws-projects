@@ -15,3 +15,10 @@ uv run python -m pyspark_aws_projects.streaming data/streaming --checkpoint outp
 - **`--checkpoint DIR`**: keep the counts and the files already read between runs. A second run with no new files
   prints `No new lines: nothing to count.`; after adding a file, only its lines are read and the totals are running
   totals. Don't reuse one checkpoint for another folder.
+
+## Presentation demo
+```
+bash src/pyspark_aws_projects/streaming/demo.sh
+```
+- Copies `data/streaming/WordData.txt` into `output/streaming/in`, counts it once, then with a checkpoint:
+  first run, a new file dropped in (only its 3 lines are read, totals grow), and a run with no new files.

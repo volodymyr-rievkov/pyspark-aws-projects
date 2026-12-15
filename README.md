@@ -20,6 +20,20 @@ tokensave install --local --agent claude
 uv run pre-commit install -c .tokensave-hooks.yaml --hook-type post-commit --hook-type post-merge --hook-type post-rewrite --hook-type post-checkout
 ```
 
+## Presentation demos
+Each project has a `demo.sh` that runs its crucial commands with readable output (Spark logs hidden, shown only if a
+step fails). Run with bash from anywhere; data files must be in `data/` (see `data/README.md`). `etl_postgres` and
+`cdc` start their Docker service themselves; `cdc` recreates moto, so its buckets start empty.
+```
+bash src/pyspark_aws_projects/student_rdd/demo.sh
+bash src/pyspark_aws_projects/employee_df/demo.sh
+bash src/pyspark_aws_projects/als_recommender/demo.sh   # about 2 minutes
+bash src/pyspark_aws_projects/streaming/demo.sh
+bash src/pyspark_aws_projects/etl_postgres/demo.sh
+bash src/pyspark_aws_projects/cdc/demo.sh
+```
+Outputs go to `output/` (gitignored).
+
 ## Tests
 ```
 docker compose -f docker-compose.test.yaml up -d --wait

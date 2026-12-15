@@ -13,15 +13,15 @@ cdc job: download input + latest snapshot -> Spark merge on local files -> uploa
 ## Run
 ```
 docker compose -f docker-compose.test.yaml up -d --wait
-cp .env.example .env
-uv run --env-file .env python -m pyspark_aws_projects.cdc dms data/cdc/Dump
-uv run --env-file .env python -m pyspark_aws_projects.cdc job --s3_target_path_bucket cdc-temp \
+uv run --env-file .env.example python -m pyspark_aws_projects.cdc dms data/cdc/Dump
+uv run --env-file .env.example python -m pyspark_aws_projects.cdc job --s3_target_path_bucket cdc-temp \
     --s3_target_path_key ahmad_schema/Persons/LOAD00000001.csv
-uv run --env-file .env python -m pyspark_aws_projects.cdc job --s3_target_path_bucket cdc-temp \
+uv run --env-file .env.example python -m pyspark_aws_projects.cdc job --s3_target_path_bucket cdc-temp \
     --s3_target_path_key ahmad_schema/Persons/20260101-000000000.csv
 ```
-- Copy `Dump` into `data/cdc/` first (see `data/README.md`). `.env` is gitignored; it points boto3 at moto
-  (`AWS_ENDPOINT_URL`) and names the buckets. moto keeps its state in memory only.
+- Copy `Dump` into `data/cdc/` first (see `data/README.md`). `.env.example` points boto3 at moto
+  (`AWS_ENDPOINT_URL`, dummy keys) and names the buckets. Without `AWS_ENDPOINT_URL`, boto3 falls back to your
+  `~/.aws` credentials and calls real AWS. moto keeps its state in memory only.
 - Expected output on the course dump:
 ```
 Uploaded 101 rows to s3://cdc-temp/ahmad_schema/Persons/LOAD00000001.csv
@@ -61,3 +61,10 @@ and the Lambda from `lambda_function.py` (role: `glue:StartJobRun` + CloudWatch 
 trigger on the temp bucket. For DMS use RDS MySQL with `binlog_format=ROW` and a task "full load + ongoing
 replication" to the temp bucket. The Glue script cannot be this package as is (Glue runs Spark 3.5 / Python 3.11 and
 uses `awsglue.getResolvedOptions`). Delete everything afterwards.
+
+## Presentation demo
+```
+bash src/pyspark_aws_projects/cdc/demo.sh
+```
+- Recreates moto (empty buckets), runs `cdc dms`, prints the change file, runs the Glue job on the full load
+  (101 rows) and on the change file (`I=3 U=2 D=1`, 101 -> 103), then lists both buckets.

@@ -32,3 +32,10 @@ uv run --env-file .env python -m pyspark_aws_projects.etl_postgres data/etl_post
 Manual, costs money, not tested. Create a Postgres RDS instance (publicly accessible, inbound TCP 5432 from your IP),
 run `CREATE SCHEMA etl;`, set `ETL_POSTGRES_URL=jdbc:postgresql://<endpoint>:5432/<db>` plus the user and password in
 `.env`, run the same command, and delete the instance afterwards.
+
+## Presentation demo
+```
+bash src/pyspark_aws_projects/etl_postgres/demo.sh
+```
+- Starts Postgres, loads with `overwrite` (361 rows), `append` (722 rows, checked with `psql`), then
+  `overwrite` again (back to 361) and shows the top rows of `etl.word_counts`.
