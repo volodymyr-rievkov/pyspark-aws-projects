@@ -121,7 +121,7 @@ The spec and this plan are committed first as a `docs(cdc)` commit.
 - Acceptance criteria: unit 100 % for `storage.py`; with moto stopped, the integration file fails with the
   `moto is not reachable` message (check once by hand, then restart moto).
 - Out of scope: Glue.
-- [ ] Done
+- [x] Done
 - [ ] Approved
 
 ### Session 7: Lambda handler

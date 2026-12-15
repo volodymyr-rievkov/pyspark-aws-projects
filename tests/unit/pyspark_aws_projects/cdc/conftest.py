@@ -17,3 +17,9 @@ def functions(mocker: MockerFixture) -> MagicMock:
 def window(mocker: MockerFixture) -> MagicMock:
     """Patch the Window class used by merge."""
     return cast("MagicMock", mocker.patch.object(merge, "Window"))
+
+
+@pytest.fixture
+def s3_mock(mocker: MockerFixture) -> MagicMock:
+    """A MagicMock standing in for the boto3 S3 client."""
+    return cast("MagicMock", mocker.MagicMock(name="s3"))
