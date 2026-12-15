@@ -636,7 +636,8 @@ D,10,Jack Hicks,Houston
 
 `uv add --group aws boto3 "boto3-stubs[s3,glue]"` (stubs give `S3Client`/`GlueClient` types for mypy strict).
 `[tool.uv] default-groups` gains `"aws"`. `.github/projects.json`: `"cdc": {"groups": ["spark", "aws"],
-"depends_on": ["common"]}`. moto is **not** a Python dependency (it runs as a Docker image).
+"depends_on": ["common"]}`, added together with the first `tests/integration/cdc_*_test.py` (the
+config-paths test requires one per listed project). moto is **not** a Python dependency (it runs as a Docker image).
 
 ### 8.2 Docker Compose
 

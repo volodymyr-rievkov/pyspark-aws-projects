@@ -42,8 +42,8 @@ The spec and this plan are committed first as a `docs(cdc)` commit.
 
 ### Session 1: Tooling: aws group, moto service, CI services flag
 - Goal: SPEC §8.1–8.3. `uv add --group aws boto3 "boto3-stubs[s3,glue]"`, `aws` in `default-groups`; the `moto`
-  compose service; `projects.json` entry for `cdc`; `select_projects` `services` flag; CI steps use it.
-- Files to touch: `pyproject.toml`, `uv.lock`, `docker-compose.test.yaml`, `.github/projects.json`,
+  compose service; `select_projects` `services` flag; CI steps use it. The `cdc` entry in `projects.json` is Session 5.
+- Files to touch: `pyproject.toml`, `uv.lock`, `docker-compose.test.yaml`,
   `scripts/select_projects.py`, `.github/workflows/python-tests.yaml`, `tests/unit/scripts/select_projects_test.py`,
   `tests/unit/pyspark_aws_projects/cdc/.gitkeep` (keep for now).
 - Tests to write first (red): in `select_projects_test.py` change the exact-dict assertion from `"postgres"` to
@@ -51,7 +51,7 @@ The spec and this plan are committed first as a `docs(cdc)` commit.
   of SPEC §7.4; see them fail with `KeyError`/assertion.
 - Acceptance criteria: unit tests green; `docker compose -f docker-compose.test.yaml up -d --wait` brings both
   services healthy and `curl -fs http://localhost:5000/moto-api/` works; `uv run python -c "import boto3,
-  mypy_boto3_s3"` works; `.github/projects.json` validates (`check json`).
+  mypy_boto3_s3"` works.
 - Out of scope: any `cdc` source code, `.env.example` (Session 2).
 - [ ] Done
 - [ ] Approved
@@ -95,14 +95,16 @@ The spec and this plan are committed first as a `docs(cdc)` commit.
 - [ ] Approved
 
 ### Session 5: Spark merge wrappers
-- Goal: SPEC §3.3, §5.7.
+- Goal: SPEC §3.3, §5.7, and the `cdc` entry in `.github/projects.json` (SPEC §8.1), now that the first
+  `tests/integration/cdc_*_test.py` exists.
 - Files to touch: `src/pyspark_aws_projects/cdc/merge.py`, `tests/unit/pyspark_aws_projects/cdc/{conftest.py,
   merge_test.py}` (`functions`, `window` fixtures), `tests/shared/constants.py` (`CDC_SAMPLE_RESULT`,
   `CDC_SAMPLE_SNAPSHOT_CSV`, the edge set), `tests/integration/conftest.py` (only if a small CSV-writing fixture is
-  needed; reuse `text_folder` first), `tests/integration/{cdc_dms_spark_test.py,cdc_merge_spark_test.py}`.
+  needed; reuse `text_folder` first), `tests/integration/{cdc_dms_spark_test.py,cdc_merge_spark_test.py}`,
+  `.github/projects.json`.
 - Tests to write first (red): `merge_test` (mocks) and both integration files per §7.4.
 - Acceptance criteria: unit 100 % for `merge.py`; both integration files green on real Spark; the edge set gives
-  exactly the §7.3 result.
+  exactly the §7.3 result; `.github/projects.json` validates (`check json`) and `select_projects_test.py` is green.
 - Out of scope: S3.
 - [ ] Done
 - [ ] Approved
