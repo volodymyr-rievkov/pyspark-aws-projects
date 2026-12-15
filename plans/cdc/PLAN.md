@@ -85,7 +85,7 @@ The spec and this plan are committed first as a `docs(cdc)` commit.
 - Tests to write first (red): every `dms_test` case of §7.4.
 - Acceptance criteria: 100 % unit coverage of `dms.py`; complexity ≤ 5 everywhere.
 - Out of scope: uploading (Session 8).
-- [ ] Done
+- [x] Done
 - [ ] Approved
 
 ### Session 4: Snapshot keys, op counts and reports (pure)

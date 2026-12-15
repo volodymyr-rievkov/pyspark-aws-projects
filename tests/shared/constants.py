@@ -1,9 +1,11 @@
 from pyspark_aws_projects.als_recommender.models import RecommenderReport
 from pyspark_aws_projects.als_recommender.tuning import Tuning
+from pyspark_aws_projects.cdc.models import DELETE, INSERT, UPDATE
 from pyspark_aws_projects.employee_df.models import EmployeeReport, SalaryRange
 from pyspark_aws_projects.streaming.models import WordCountReport
 from pyspark_aws_projects.student_rdd.models import StudentReport
 from tests.shared.factories.als import GridResultFactory, MovieFactory, RatingFactory, RecommendationFactory
+from tests.shared.factories.cdc import ChangeFactory, PersonFactory
 from tests.shared.factories.employee import EmployeeFactory
 from tests.shared.factories.etl_postgres import WordSummaryFactory
 from tests.shared.factories.words import WordCountFactory
@@ -241,3 +243,54 @@ MOTO_ENV = {
     "AWS_SECRET_ACCESS_KEY": "testing",
     "AWS_DEFAULT_REGION": "us-east-1",
 }
+
+# Sample for cdc (specs/cdc/SPEC.md §7.3): 4 initial rows and the course's 6 change statements.
+CDC_SAMPLE_DUMP = """CREATE SCHEMA ahmad_schema;
+CREATE TABLE ahmad_schema.Persons (
+    PersonID int,
+    FullName varchar(255),
+    City varchar(255),
+    PRIMARY KEY (PersonID)
+);
+INSERT INTO ahmad_schema.Persons VALUES (7,'Rosa Huff','Phoenix');
+INSERT INTO ahmad_schema.Persons VALUES (8,'Clayton Jennings','Denver');
+INSERT INTO ahmad_schema.Persons VALUES (10,'Jack Hicks','Houston');
+INSERT INTO ahmad_schema.Persons VALUES (11,'Francis Davidson','Austin');
+
+Select * from ahmad_schema.Persons where City like "Denver";
+
+///////////////////// Commands for CDC
+Select * from ahmad_schema.Persons
+update ahmad_schema.Persons set FullName = 'ABC XYZ' where PersonId = 7;
+INSERT INTO ahmad_schema.Persons VALUES (130,'Alica Bing','New York');
+INSERT INTO ahmad_schema.Persons VALUES (131,'Malinda Bing','Detroit');
+INSERT INTO ahmad_schema.Persons VALUES (132,'Chandler Bing','Portland');
+update ahmad_schema.Persons set FullName = 'ABC XYZ' where PersonId = 8;
+DELETE FROM ahmad_schema.Persons where PersonId = 10;
+"""
+CDC_SAMPLE_LOAD_CSV = """7,Rosa Huff,Phoenix
+8,Clayton Jennings,Denver
+10,Jack Hicks,Houston
+11,Francis Davidson,Austin
+"""
+CDC_SAMPLE_CHANGES_CSV = """U,7,ABC XYZ,Phoenix
+I,130,Alica Bing,New York
+I,131,Malinda Bing,Detroit
+I,132,Chandler Bing,Portland
+U,8,ABC XYZ,Denver
+D,10,Jack Hicks,Houston
+"""
+CDC_SAMPLE_LOAD = [
+    PersonFactory.build(id=7, full_name="Rosa Huff", city="Phoenix"),
+    PersonFactory.build(id=8, full_name="Clayton Jennings", city="Denver"),
+    PersonFactory.build(id=10, full_name="Jack Hicks", city="Houston"),
+    PersonFactory.build(id=11, full_name="Francis Davidson", city="Austin"),
+]
+CDC_SAMPLE_CHANGES = [
+    ChangeFactory.build(op=UPDATE, person=PersonFactory.build(id=7, full_name="ABC XYZ", city="Phoenix")),
+    ChangeFactory.build(op=INSERT, person=PersonFactory.build(id=130, full_name="Alica Bing", city="New York")),
+    ChangeFactory.build(op=INSERT, person=PersonFactory.build(id=131, full_name="Malinda Bing", city="Detroit")),
+    ChangeFactory.build(op=INSERT, person=PersonFactory.build(id=132, full_name="Chandler Bing", city="Portland")),
+    ChangeFactory.build(op=UPDATE, person=PersonFactory.build(id=8, full_name="ABC XYZ", city="Denver")),
+    ChangeFactory.build(op=DELETE, person=PersonFactory.build(id=10, full_name="Jack Hicks", city="Houston")),
+]
