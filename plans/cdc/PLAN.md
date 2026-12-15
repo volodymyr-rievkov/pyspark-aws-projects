@@ -54,7 +54,7 @@ The spec and this plan are committed first as a `docs(cdc)` commit.
   mypy_boto3_s3"` works.
 - Out of scope: any `cdc` source code, `.env.example` (Session 2).
 - [x] Done
-- [ ] Approved
+- [x] Approved
 
 ### Session 2: Models, settings, `.env.example` and the shared env-example reader
 - Goal: SPEC §5.1, §5.2, the factories of §7.1, `tests/shared/env_example.py`, `MOTO_ENDPOINT`/`MOTO_ENV`; the
@@ -75,7 +75,7 @@ The spec and this plan are committed first as a `docs(cdc)` commit.
   `select_projects_test.py` green; `.github/projects.json` validates (`check json`).
 - Out of scope: the handler itself.
 - [x] Done
-- [ ] Approved
+- [x] Approved
 
 ### Session 3: DMS simulator (pure)
 - Goal: SPEC §3.1, §5.3. `parse_statement`, `apply_statement`, `read_dump`, `load_csv`, `changes_csv`.
@@ -86,7 +86,7 @@ The spec and this plan are committed first as a `docs(cdc)` commit.
 - Acceptance criteria: 100 % unit coverage of `dms.py`; complexity ≤ 5 everywhere.
 - Out of scope: uploading (Session 8).
 - [x] Done
-- [ ] Approved
+- [x] Approved
 
 ### Session 4: Snapshot keys, op counts and reports (pure)
 - Goal: SPEC §3.4, §3.5, §5.4–5.6.
@@ -96,7 +96,7 @@ The spec and this plan are committed first as a `docs(cdc)` commit.
 - Acceptance criteria: 100 % unit coverage of the three modules.
 - Out of scope: Spark.
 - [x] Done
-- [ ] Approved
+- [x] Approved
 
 ### Session 5: Spark merge wrappers
 - Goal: SPEC §3.3, §5.7, and removing the temporary `cdc` exemption of SPEC §8.1 now that the first
@@ -111,7 +111,7 @@ The spec and this plan are committed first as a `docs(cdc)` commit.
   exactly the §7.3 result; `select_projects_test.py` green with no `cdc` exemption left.
 - Out of scope: S3.
 - [x] Done
-- [ ] Approved
+- [x] Approved
 
 ### Session 6: S3 storage wrappers and the moto fixtures
 - Goal: SPEC §5.8, the §7.2 integration fixtures `moto`, `aws_env`, `s3`, `glue`, `buckets`.
@@ -122,7 +122,7 @@ The spec and this plan are committed first as a `docs(cdc)` commit.
   `moto is not reachable` message (check once by hand, then restart moto).
 - Out of scope: Glue.
 - [x] Done
-- [ ] Approved
+- [x] Approved
 
 ### Session 7: Lambda handler
 - Goal: SPEC §3.2, §5.10.
@@ -132,7 +132,7 @@ The spec and this plan are committed first as a `docs(cdc)` commit.
 - Acceptance criteria: the module imports nothing from the repo; unit 100 %; integration green against moto Glue.
 - Out of scope: S3 notification wiring.
 - [x] Done
-- [ ] Approved
+- [x] Approved
 
 ### Session 8: Job orchestration and the CLI
 - Goal: SPEC §5.9, §5.11, §6, and `list_snapshots` returning `[]` for a missing bucket (§5.8, amended).
@@ -148,7 +148,7 @@ The spec and this plan are committed first as a `docs(cdc)` commit.
   §9 numbers (101, `I=3 U=2 D=1`, `101 -> 103`); paste the output into the session report.
 - Out of scope: docs.
 - [x] Done
-- [ ] Approved
+- [x] Approved
 
 ### Session 9: Docs and the full gates
 - Goal: SPEC §10; run the full gates.
@@ -159,4 +159,4 @@ The spec and this plan are committed first as a `docs(cdc)` commit.
   (amend it in its own commit if anything drifted).
 - Out of scope: opening the PR (Stage 9 of `docs/AI_WORKFLOW.md`).
 - [x] Done
-- [ ] Approved
+- [x] Approved
