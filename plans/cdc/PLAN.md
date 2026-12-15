@@ -110,7 +110,7 @@ The spec and this plan are committed first as a `docs(cdc)` commit.
 - Acceptance criteria: unit 100 % for `merge.py`; both integration files green on real Spark; the edge set gives
   exactly the §7.3 result; `select_projects_test.py` green with no `cdc` exemption left.
 - Out of scope: S3.
-- [ ] Done
+- [x] Done
 - [ ] Approved
 
 ### Session 6: S3 storage wrappers and the moto fixtures

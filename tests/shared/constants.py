@@ -1,6 +1,6 @@
 from pyspark_aws_projects.als_recommender.models import RecommenderReport
 from pyspark_aws_projects.als_recommender.tuning import Tuning
-from pyspark_aws_projects.cdc.models import DELETE, INSERT, UPDATE
+from pyspark_aws_projects.cdc.models import DELETE, INSERT, UPDATE, OpCounts
 from pyspark_aws_projects.employee_df.models import EmployeeReport, SalaryRange
 from pyspark_aws_projects.streaming.models import WordCountReport
 from pyspark_aws_projects.student_rdd.models import StudentReport
@@ -297,3 +297,42 @@ CDC_SAMPLE_CHANGES = [
 
 # The change-file run of specs/cdc/SPEC.md §7.3 (RunSummaryFactory default).
 CDC_SAMPLE_RUN = RunSummaryFactory.build()
+# The merge of CDC_SAMPLE_LOAD with CDC_SAMPLE_CHANGES (specs/cdc/SPEC.md §7.3), sorted by id.
+CDC_SAMPLE_RESULT = [
+    PersonFactory.build(id=7, full_name="ABC XYZ", city="Phoenix"),
+    PersonFactory.build(id=8, full_name="ABC XYZ", city="Denver"),
+    PersonFactory.build(id=11, full_name="Francis Davidson", city="Austin"),
+    PersonFactory.build(id=130, full_name="Alica Bing", city="New York"),
+    PersonFactory.build(id=131, full_name="Malinda Bing", city="Detroit"),
+    PersonFactory.build(id=132, full_name="Chandler Bing", city="Portland"),
+]
+CDC_SAMPLE_SNAPSHOT_CSV = """id,full_name,city
+7,ABC XYZ,Phoenix
+8,ABC XYZ,Denver
+11,Francis Davidson,Austin
+130,Alica Bing,New York
+131,Malinda Bing,Detroit
+132,Chandler Bing,Portland
+"""
+
+# The edge set of specs/cdc/SPEC.md §7.3: repeated ids, I on an existing id, U/D on a missing id, a quoted comma.
+CDC_EDGE_CURRENT_CSV = """1,Ann,Oslo
+2,Bob,Rome
+3,"Cy, Jr",Kyiv
+"""
+CDC_EDGE_CHANGES_CSV = """U,1,Ann B,Oslo
+I,4,Dan,Lima
+U,4,Dan X,Lima
+D,2,Bob,Rome
+I,2,Bob2,Rome
+D,9,Zed,Nowhere
+U,8,Eve,Bern
+D,3,"Cy, Jr",Kyiv
+"""
+CDC_EDGE_RESULT = [
+    PersonFactory.build(id=1, full_name="Ann B", city="Oslo"),
+    PersonFactory.build(id=2, full_name="Bob2", city="Rome"),
+    PersonFactory.build(id=4, full_name="Dan X", city="Lima"),
+    PersonFactory.build(id=8, full_name="Eve", city="Bern"),
+]
+CDC_EDGE_OP_COUNTS = OpCounts(inserts=2, updates=3, deletes=3)
