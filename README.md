@@ -2,10 +2,43 @@
 
 Hands-on PySpark and AWS projects (RDD, DataFrames, ALS, streaming, ETL, CDC), implemented test-first and tested locally with LocalStack.
 
-## Layout
-Six course projects (see the PySpark & AWS Udemy course), one subpackage each under `src/pyspark_aws_projects/`:
-`student_rdd`, `employee_df`, `als_recommender`, `streaming`, `etl_postgres`, `cdc`. Each has a short `README.md`
-(goal, data, tasks). All six projects are implemented.
+## Projects at a glance
+
+Six hands-on projects from the PySpark & AWS course, built test-first. Each lives in
+`src/pyspark_aws_projects/<project>/` with its own README and demo script.
+
+| # | Project | Topic | Tech |
+|---|---|---|---|
+| 1 | [`student_rdd`](src/pyspark_aws_projects/student_rdd) | Student data analysis | PySpark RDD |
+| 2 | [`employee_df`](src/pyspark_aws_projects/employee_df) | Employee data analysis | PySpark DataFrame |
+| 3 | [`als_recommender`](src/pyspark_aws_projects/als_recommender) | Movie recommender | Spark MLlib (ALS) |
+| 4 | [`streaming`](src/pyspark_aws_projects/streaming) | Live word count | Structured Streaming |
+| 5 | [`etl_postgres`](src/pyspark_aws_projects/etl_postgres) | Text → word count → database | Spark + JDBC + Postgres |
+| 6 | [`cdc`](src/pyspark_aws_projects/cdc) | Change data capture into S3 | S3, Lambda, Glue, DMS (emulated) |
+
+**1. student_rdd: Student data analysis.**
+Analyzes 1,000 student records: pass/fail counts, marks by gender, and per-course stats.
+*How:* The RDD API (map, filter, reduceByKey) parses the CSV and aggregates it. A pure function computes each result, and a thin Spark wrapper runs it.
+
+**2. employee_df: Employee data analysis.**
+Answers questions about employees: counts per department and state, salary min/max, and a bonus rule for NY Finance staff. It also saves the employees older than 45.
+*How:* The DataFrame API with an explicit schema (groupBy, agg, when/otherwise, filter). Business rules are kept in a separate module, and results are written out as CSV.
+
+**3. als_recommender: Movie recommender.**
+Recommends 5 movies per user from 100k MovieLens ratings.
+*How:* An 80/20 split, an ALS model, and a CrossValidator grid search over rank and regParam. The best model is scored by RMSE on the test set, and its recommendations are joined to movie titles.
+
+**4. streaming: Live word count.**
+Counts words in text files as they are dropped into a folder, and the counts update live.
+*How:* Structured Streaming (`readStream.text`, `groupBy.count`, complete output mode). An optional checkpoint keeps the totals between runs.
+
+**5. etl_postgres: Text → word count → database.**
+A small ETL pipeline that reads a text file, counts the words, and loads the result into a Postgres table.
+*How:* Extract with `spark.read.text`, transform with split, explode and groupBy, and load over JDBC. Postgres runs in Docker (instead of RDS). I also fixed a course bug: the `mode` option was passed incorrectly, so the second run failed.
+
+**6. cdc: Full load + ongoing replication into S3 (capstone).**
+Keeps a database table in sync in S3. A full load is followed by change files containing inserts, updates and deletes, and each run produces a new snapshot.
+*How:* A DMS simulator uploads files to a temp bucket. An S3 event triggers a Lambda, which starts a Glue job. The job merges the changes into the latest snapshot with Spark and writes a new snapshot to a final bucket. AWS is emulated locally with moto in Docker.
 
 ## Setup
 ```
